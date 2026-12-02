@@ -1,0 +1,301 @@
+<header
+  th:fragment="header"
+  class="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex justify-between items-center gap-4"
+>
+  <div class="flex items-center gap-4 min-w-0">
+    <button
+      type="button"
+      id="btn-sidebar"
+      onclick="toggleSidebar()"
+      aria-label="Mostrar u ocultar el menú"
+      class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 shrink-0"
+    >
+      <i data-lucide="menu" class="w-6 h-6"></i>
+    </button>
+
+    <div class="min-w-0 leading-tight">
+      <p
+        class="font-semibold text-slate-800 text-sm truncate"
+        th:text="${usuarioActual['nombre']}"
+      >
+        Nombre
+      </p>
+
+      <p class="text-xs text-slate-500 truncate">
+        <span th:text="${usuarioActual['username']}">usuario</span>
+        <span th:if="${usuarioActual['rol'] != null and !usuarioActual['rol'].isEmpty()}">
+          · <span th:text="${usuarioActual['rol']}">Rol</span>
+        </span>
+      </p>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2 shrink-0">
+    <button
+      type="button"
+      onclick="toggleTema()"
+      aria-label="Cambiar entre tema claro y oscuro"
+      class="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+    >
+      <span id="icon-tema-claro" class="hidden">
+        <i data-lucide="sun" class="w-5 h-5"></i>
+      </span>
+
+      <span id="icon-tema-oscuro">
+        <i data-lucide="moon" class="w-5 h-5"></i>
+      </span>
+    </button>
+
+    <form method="post" th:action="@{/logout}">
+      <button
+        type="submit"
+        aria-label="Cerrar sesión"
+        title="Cerrar sesión"
+        class="p-2 rounded-lg hover:bg-red-50 text-red-600"
+      >
+        <i data-lucide="log-out" class="w-5 h-5"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- Modal de confirmación reutilizable -->
+  <div
+    id="modal-confirmacion"
+    class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4"
+  >
+    <div
+      class="absolute inset-0 bg-black/50"
+      onclick="cerrarConfirmacion()"
+    ></div>
+
+    <div class="relative bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
+      <h3
+        id="confirm-titulo"
+        class="font-semibold text-slate-800"
+      ></h3>
+
+      <p id="confirm-mensaje" class="text-sm text-slate-500 mt-2"></p>
+
+      <div class="flex justify-end gap-3 mt-6">
+        <button
+          type="button"
+          onclick="cerrarConfirmacion()"
+          class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          onclick="aceptarConfirmacion()"
+          class="px-4 py-2 bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg"
+        >
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (localStorage.getItem("tema") === "oscuro") {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+
+    /* Envía el formulario de búsqueda 300 ms después de la
+       última tecla escrita */
+    function enviarBusqueda(formulario) {
+      clearTimeout(formulario._busqueda);
+
+      formulario._busqueda = setTimeout(function () {
+        if (typeof formulario.requestSubmit === "function") {
+          formulario.requestSubmit();
+        } else {
+          formulario.submit();
+        }
+      }, 300);
+    }
+
+    /* Confirmación en modal (reemplaza window.confirm) */
+    var _formularioConfirmar = null;
+
+    function pedirConfirmacion(evento, titulo, mensaje) {
+      evento.preventDefault();
+
+      _formularioConfirmar = evento.target;
+
+      document.getElementById("confirm-titulo").textContent = titulo;
+      document.getElementById("confirm-mensaje").textContent = mensaje;
+      document
+        .getElementById("modal-confirmacion")
+        .classList.remove("hidden");
+
+      return false;
+    }
+
+    function aceptarConfirmacion() {
+      document
+        .getElementById("modal-confirmacion")
+        .classList.add("hidden");
+
+      if (_formularioConfirmar) {
+        var formulario = _formularioConfirmar;
+        _formularioConfirmar = null;
+
+        if (formulario.hasAttribute("data-ajax")) {
+          enviarFormAjax(formulario, {
+            alExito: function (mensaje) {
+              mostrarToast("ok", "Listo", mensaje);
+
+              if (typeof window.recargarVistaActual === "function") {
+                window.recargarVistaActual();
+              } else if (typeof recargarTablaUsuarios === "function") {
+                recargarTablaUsuarios();
+              }
+            },
+            alError: function (datos) {
+              mostrarToast(
+                "error",
+                "No se pudo completar",
+                (datos.global && datos.global[0]) || "Error inesperado."
+              );
+            },
+          });
+        } else {
+          formulario.submit();
+        }
+      }
+    }
+
+    function cerrarConfirmacion() {
+      document
+        .getElementById("modal-confirmacion")
+        .classList.add("hidden");
+
+      _formularioConfirmar = null;
+    }
+
+    /* Toast construido en cliente (flujos AJAX) con auto-ocultar */
+    function mostrarToast(tipo, titulo, texto) {
+      var toast = document.createElement("div");
+
+      toast.className =
+        "toast-accion fixed top-6 right-6 z-50 flex items-center gap-3 " +
+        "bg-white shadow-xl border-l-4 rounded-lg px-5 py-4 max-w-sm";
+
+      toast.style.borderLeftColor =
+        tipo === "error" ? "#ef4444" : "#22c55e";
+
+      toast.innerHTML =
+        '<span style="color:' +
+        (tipo === "error" ? "#ef4444" : "#22c55e") +
+        '">' +
+        '<i data-lucide="' +
+        (tipo === "error" ? "circle-x" : "circle-check") +
+        '" class="w-6 h-6"></i></span>' +
+        '<div class="min-w-0"><p class="font-semibold text-slate-800 text-sm"></p>' +
+        '<p class="text-sm text-slate-500"></p></div>';
+
+      toast.querySelector("p").textContent = titulo;
+      toast.querySelectorAll("p")[1].textContent = texto;
+
+      document.body.appendChild(toast);
+
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(function () {
+        toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(100%)";
+
+        setTimeout(function () {
+          toast.style.display = "none";
+        }, 300);
+      }, 3000);
+    }
+
+    /* Envío de formularios por AJAX (POST + JSON) */
+    function enviarFormAjax(formulario, opciones) {
+      opciones = opciones || {};
+
+      fetch(formulario.action, {
+        method: "POST",
+        body: new FormData(formulario),
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+      })
+        .then(function (respuesta) {
+          return respuesta.json().then(function (datos) {
+            return { estado: respuesta.status, datos: datos };
+          });
+        })
+        .then(function (resultado) {
+          if (resultado.datos.ok) {
+            if (opciones.alExito) {
+              opciones.alExito(resultado.datos.mensaje);
+            }
+          } else if (opciones.alError) {
+            opciones.alError(resultado.datos);
+          }
+        })
+        .catch(function () {
+          mostrarToast(
+            "error",
+            "Error",
+            "No se pudo completar la operación."
+          );
+        });
+    }
+
+    function toggleSidebar() {
+      var panel = document.getElementById("sidebar-panel");
+      var esMovil = window.matchMedia("(max-width: 1023px)").matches;
+
+      if (esMovil) {
+        panel.classList.toggle("sidebar-abierto");
+        return;
+      }
+
+      var colapsado = panel.classList.toggle("sidebar-colapsado");
+
+      document
+        .querySelectorAll(".panel-contenido")
+        .forEach(function (elemento) {
+          elemento.classList.toggle("sidebar-colapsado", colapsado);
+        });
+    }
+
+    function actualizarIconoTema() {
+      var oscuro = document.documentElement.classList.contains("dark");
+
+      document
+        .getElementById("icon-tema-claro")
+        .classList.toggle("hidden", !oscuro);
+
+      document
+        .getElementById("icon-tema-oscuro")
+        .classList.toggle("hidden", oscuro);
+    }
+
+    function toggleTema() {
+      var oscuro = document.documentElement.classList.toggle("dark");
+
+      localStorage.setItem("tema", oscuro ? "oscuro" : "claro");
+
+      actualizarIconoTema();
+    }
+
+    document.addEventListener("DOMContentLoaded", actualizarIconoTema);
+
+    /* Restaura el foco en campos de búsqueda marcados con data-foco
+       cuando la página se recarga con un valor (acceso/ingreso/salida) */
+    document.addEventListener("DOMContentLoaded", function () {
+      var campo = document.querySelector("[data-foco]");
+
+      if (campo && campo.value) {
+        campo.focus();
+        campo.setSelectionRange(campo.value.length, campo.value.length);
+      }
+    });
+  </script>
+</header>

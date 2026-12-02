@@ -1,0 +1,299 @@
+@import 'tailwindcss';
+
+/*
+ * Sidebar colapsable: animación de ancho, solo íconos,
+ * logo oculto y tooltips con la etiqueta al hacer hover.
+ */
+/*
+ * Sidebar fijo: no se mueve con el scroll de la página y tiene
+ * scroll interno cuando tiene muchos ítems. El contenido principal
+ * usa .panel-contenido para compensar el ancho del panel.
+ */
+#sidebar-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: width 0.3s ease, padding 0.3s ease;
+  z-index: 40;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #010E3A;
+}
+
+/* Scrollbar del sidebar: pista del color del panel, barra gris */
+#sidebar-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+#sidebar-panel::-webkit-scrollbar-track {
+  background: #010E3A;
+}
+
+#sidebar-panel::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+}
+
+#sidebar-panel::-webkit-scrollbar-thumb:hover {
+  background: #cbd5e1;
+}
+
+.panel-contenido {
+  margin-left: 16rem;
+  transition: margin-left 0.3s ease;
+  min-width: 0;
+}
+
+.panel-contenido.sidebar-colapsado {
+  margin-left: 4rem;
+}
+
+#sidebar-panel.sidebar-colapsado {
+  width: 4rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+#sidebar-panel.sidebar-colapsado .etiqueta,
+#sidebar-panel.sidebar-colapsado .logo-sidebar {
+  display: none;
+}
+
+#sidebar-panel.sidebar-colapsado nav a {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Página activa resaltada en el sidebar */
+#sidebar-panel nav a.sidebar-activo {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* Hover de botones primarios más suave en tema oscuro */
+.dark .hover\:bg-\[\#004FCC\]:hover {
+  background-color: #1a74ff;
+}
+
+/* Tema oscuro: la clase .dark se agrega a <html> desde el botón
+ * del header (localStorage "tema"). Los overrides siguientes
+ * ajustan superficies, textos y bordes de todas las vistas.
+ */
+.dark body,
+.dark .bg-slate-100 {
+  background-color: #0f172a;
+}
+
+/* Texto base en tema oscuro: evita texto negro por herencia */
+.dark body {
+  color: #e2e8f0;
+}
+
+.dark .bg-white {
+  background-color: #1e293b;
+}
+
+.dark .bg-slate-50 {
+  background-color: #334155;
+}
+
+.dark .text-slate-800 {
+  color: #f1f5f9;
+}
+
+.dark .text-slate-700 {
+  color: #e2e8f0;
+}
+
+.dark .text-slate-600 {
+  color: #cbd5e1;
+}
+
+.dark .text-slate-500 {
+  color: #94a3b8;
+}
+
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: #334155;
+}
+
+.dark .border-slate-100 {
+  border-color: #1e293b;
+}
+
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-100:hover {
+  background-color: #334155;
+}
+
+/* Enlaces y acentos de texto */
+.dark .text-blue-600 {
+  color: #60a5fa;
+}
+
+.dark .text-indigo-500 {
+  color: #818cf8;
+}
+
+.dark .text-red-600 {
+  color: #f87171;
+}
+
+.dark .text-green-600 {
+  color: #4ade80;
+}
+
+.dark .text-amber-600 {
+  color: #fbbf24;
+}
+
+/* Badges e indicadores pastel */
+.dark .bg-green-50 {
+  background-color: rgba(5, 46, 22, 0.6);
+}
+
+.dark .bg-red-50 {
+  background-color: rgba(69, 10, 10, 0.6);
+}
+
+.dark .bg-amber-50 {
+  background-color: rgba(69, 26, 3, 0.6);
+}
+
+.dark .bg-green-100 {
+  background-color: rgba(22, 101, 52, 0.4);
+}
+
+.dark .bg-red-100 {
+  background-color: rgba(153, 27, 27, 0.4);
+}
+
+.dark .bg-amber-100 {
+  background-color: rgba(180, 83, 9, 0.4);
+}
+
+.dark .bg-blue-100 {
+  background-color: rgba(30, 64, 175, 0.4);
+}
+
+.dark .text-green-700,
+.dark .text-green-800 {
+  color: #4ade80;
+}
+
+.dark .text-red-700,
+.dark .text-red-800 {
+  color: #f87171;
+}
+
+.dark .text-amber-700 {
+  color: #fbbf24;
+}
+
+.dark .text-blue-700 {
+  color: #60a5fa;
+}
+
+/*
+ * Selects: chevron SVG propio, bordes redondeados y foco azul
+ * (#0060F2) en todas las vistas, claro y oscuro.
+ */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m4 6 4 4 4-4'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 16px 16px;
+  padding-right: 2.5rem !important;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  color: #1f2937;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+select:hover {
+  border-color: #94a3b8;
+}
+
+select:focus {
+  outline: none;
+  border-color: #0060f2;
+  box-shadow: 0 0 0 3px rgba(0, 96, 242, 0.2);
+}
+
+.dark select {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.dark select:hover {
+  border-color: #475569;
+}
+
+/* ===== Responsive (al final: debe ganarle a las reglas base) ===== */
+
+/*
+ * Móvil/tablet: el sidebar queda oculto por completo; al hacer
+ * toggle se abre como panel a pantalla completa con sus etiquetas.
+ */
+@media (max-width: 1023px) {
+  #sidebar-panel,
+  #sidebar-panel.sidebar-colapsado {
+    width: 100vw;
+    padding: 1.5rem;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 60;
+  }
+
+  #sidebar-panel.sidebar-abierto,
+  #sidebar-panel.sidebar-colapsado.sidebar-abierto {
+    transform: translateX(0);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+  }
+
+  /* En móvil siempre se muestran logo y etiquetas */
+  #sidebar-panel.sidebar-colapsado .etiqueta,
+  #sidebar-panel.sidebar-colapsado .logo-sidebar {
+    display: revert;
+  }
+
+  #sidebar-panel.sidebar-colapsado nav a {
+    justify-content: flex-start;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .panel-contenido,
+  .panel-contenido.sidebar-colapsado {
+    margin-left: 0;
+  }
+}
+
+/* Tablas con scroll horizontal en pantallas pequeñas */
+@media (max-width: 767px) {
+  .bg-white.rounded-xl {
+    overflow-x: auto;
+  }
+
+  .bg-white.rounded-xl table {
+    min-width: 640px;
+  }
+}
+
+/* Toast: ancho completo en pantallas pequeñas */
+@media (max-width: 480px) {
+  .toast-accion {
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+}

@@ -1,0 +1,13 @@
+<div th:fragment="mensajes">
+  <th:block th:if="${mensaje}">
+    <div
+      th:replace="~{fragments/toast :: toast('ok', 'Listo', ${mensaje})}"
+    ></div>
+  </th:block>
+
+  <th:block th:if="${error}">
+    <div
+      th:replace="~{fragments/toast :: toast('error', 'No se pudo completar', ${error})}"
+    ></div>
+  </th:block>
+</div>

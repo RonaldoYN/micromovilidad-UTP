@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auditoría del sistema</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main class="p-4 md:p-8">
+          <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-bold text-slate-800">
+                Auditoría del sistema
+              </h1>
+
+              <p class="text-slate-500 mt-2">
+                Historial de operaciones registradas en el sistema.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm px-5 py-3">
+              <p class="text-sm text-slate-500">Registros encontrados</p>
+              <p
+                class="text-2xl font-bold text-slate-800"
+                th:text="${pagina.totalElements}"
+              ></p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[900px] text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="p-4">Usuario</th>
+                    <th class="p-4">Acción</th>
+                    <th class="p-4">Entidad</th>
+                    <th class="p-4">Registro</th>
+                    <th class="p-4">Descripción</th>
+                    <th class="p-4 whitespace-nowrap">Fecha y hora</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr
+                    th:each="log : ${pagina.content}"
+                    class="border-t border-slate-100 hover:bg-slate-50"
+                  >
+                    <td
+                      class="p-4 font-medium text-slate-800"
+                      th:text="${log.usuario}"
+                    ></td>
+
+                    <td class="p-4">
+                      <span
+                        class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700"
+                        th:text="${log.accion}"
+                      ></span>
+                    </td>
+
+                    <td class="p-4 text-slate-600" th:text="${log.entidad}"></td>
+
+                    <td
+                      class="p-4 whitespace-nowrap text-slate-600"
+                      th:text="${log.entidadId == null ? '—' : '#' + log.entidadId}"
+                    ></td>
+
+                    <td
+                      class="p-4 text-slate-600"
+                      th:text="${log.descripcion}"
+                    ></td>
+
+                    <td
+                      class="p-4 whitespace-nowrap text-slate-600"
+                      th:text="${#temporals.format(log.fecha.atZone(T(java.time.ZoneId).of('America/Lima')), 'dd/MM/yyyy HH:mm')}"
+                    ></td>
+                  </tr>
+
+                  <tr th:if="${pagina.content.isEmpty()}">
+                    <td colspan="6" class="p-8 text-center text-slate-500">
+                      Aún no hay registros de auditoría.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              class="flex flex-wrap justify-between items-center gap-3 p-5 border-t border-slate-100"
+            >
+              <p
+                class="text-sm text-slate-500"
+                th:text="|${pagina.totalElements} registros encontrados|"
+              ></p>
+
+              <div class="flex items-center gap-2">
+                <a
+                  th:if="${pagina.hasPrevious()}"
+                  th:href="@{/auditoria(pagina=${pagina.number - 1})}"
+                  aria-label="Página anterior"
+                  class="border border-slate-300 rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-50"
+                >
+                  Anterior
+                </a>
+
+                <span
+                  th:unless="${pagina.hasPrevious()}"
+                  class="border border-slate-200 rounded-lg px-3 py-2 text-slate-300"
+                >
+                  Anterior
+                </span>
+
+                <span
+                  th:if="${pagina.totalPages > 0}"
+                  class="text-sm text-slate-500 px-2"
+                  th:text="|${pagina.number + 1} de ${pagina.totalPages}|"
+                ></span>
+
+                <a
+                  th:if="${pagina.hasNext()}"
+                  th:href="@{/auditoria(pagina=${pagina.number + 1})}"
+                  aria-label="Página siguiente"
+                  class="border border-slate-300 rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-50"
+                >
+                  Siguiente
+                </a>
+
+                <span
+                  th:unless="${pagina.hasNext()}"
+                  class="border border-slate-200 rounded-lg px-3 py-2 text-slate-300"
+                >
+                  Siguiente
+                </span>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

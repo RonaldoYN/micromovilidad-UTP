@@ -1,0 +1,262 @@
+<aside
+  th:fragment="sidebar"
+  id="sidebar-panel"
+  class="fixed inset-y-0 left-0 z-40 w-64 bg-[#010E3A] border-r border-white/10 p-6"
+>
+  <button
+    type="button"
+    onclick="document.getElementById('sidebar-panel').classList.remove('sidebar-abierto')"
+    aria-label="Cerrar menú"
+    class="lg:hidden absolute top-4 right-4 p-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+  >
+    <i data-lucide="x" class="w-6 h-6"></i>
+  </button>
+
+  <div class="logo-sidebar">
+    <img th:src="@{/images/logo-utp-simple.png}" alt="UTP" class="w-full" />
+  </div>
+
+  <nav class="mt-8 space-y-1">
+    <p class="text-slate-400 text-xs uppercase px-3 mb-2 etiqueta">General</p>
+
+    <a
+      th:href="@{/}"
+      th:classappend="${paginaActual == '/' ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="house" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Inicio</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'USUARIO_LISTAR')}"
+      th:href="@{/usuarios}"
+      th:classappend="${#strings.startsWith(paginaActual, '/usuarios') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Usuarios</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'VEHICULO_PROPIO')}"
+      th:href="@{/mis-vehiculos}"
+      th:classappend="${#strings.startsWith(paginaActual, '/mis-vehiculos') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="bike" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Mis vehículos</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'TICKET_PROPIO')}"
+      th:href="@{/mis-tickets}"
+      th:classappend="${#strings.startsWith(paginaActual, '/mis-tickets') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="ticket" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Mis tickets</span>
+    </a>
+
+    <p
+      th:if="${#sets.contains(permisos, 'CAMPUS_GESTIONAR')
+        or #sets.contains(permisos, 'ZONA_GESTIONAR')
+        or #sets.contains(permisos, 'ESPACIO_GESTIONAR')}"
+      class="text-slate-400 text-xs uppercase px-3 mt-4 mb-2 etiqueta"
+    >
+      Catálogos
+    </p>
+
+    <a
+      th:if="${#sets.contains(permisos, 'CAMPUS_GESTIONAR')}"
+      th:href="@{/campus}"
+      th:classappend="${#strings.startsWith(paginaActual, '/campus') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="building-2" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Campus</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'ZONA_GESTIONAR')}"
+      th:href="@{/zonas}"
+      th:classappend="${#strings.startsWith(paginaActual, '/zonas') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="map-pin" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Zonas</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'ESPACIO_GESTIONAR')}"
+      th:href="@{/espacios}"
+      th:classappend="${#strings.startsWith(paginaActual, '/espacios') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="square-parking" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Espacios</span>
+    </a>
+
+    <p
+      th:if="${#sets.contains(permisos, 'DISPONIBILIDAD_LISTAR')
+        or #sets.contains(permisos, 'INGRESO_REGISTRAR')
+        or #sets.contains(permisos, 'SALIDA_REGISTRAR')
+        or #sets.contains(permisos, 'CONTINGENCIA_BUSCAR')}"
+      class="text-slate-400 text-xs uppercase px-3 mt-4 mb-2 etiqueta"
+    >
+      Operación
+    </p>
+
+    <a
+      th:if="${#sets.contains(permisos, 'DISPONIBILIDAD_LISTAR')}"
+      th:href="@{/disponibilidad}"
+      th:classappend="${#strings.startsWith(paginaActual, '/disponibilidad') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="search" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Disponibilidad</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'INGRESO_REGISTRAR')}"
+      th:href="@{/acceso/ingreso}"
+      th:classappend="${#strings.startsWith(paginaActual, '/acceso/ingreso') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="log-in" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Ingreso</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'SALIDA_REGISTRAR')}"
+      th:href="@{/acceso/salida}"
+      th:classappend="${#strings.startsWith(paginaActual, '/acceso/salida') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="log-out" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Salida</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'CONTINGENCIA_BUSCAR')}"
+      th:href="@{/acceso/buscar}"
+      th:classappend="${#strings.startsWith(paginaActual, '/acceso/buscar') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="scan-search" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Búsqueda asistida</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'DISPONIBILIDAD_LISTAR')}"
+      th:href="@{/monitoreo}"
+      th:classappend="${#strings.startsWith(paginaActual, '/monitoreo') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="activity" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Monitoreo</span>
+    </a>
+
+    <p
+      th:if="${#sets.contains(permisos, 'REPORTE_LISTAR')
+        or #sets.contains(permisos, 'AUDITORIA_LISTAR')}"
+      class="text-slate-400 text-xs uppercase px-3 mt-4 mb-2 etiqueta"
+    >
+      Análisis
+    </p>
+
+    <a
+      th:if="${#sets.contains(permisos, 'REPORTE_LISTAR')}"
+      th:href="@{/reportes/ocupacion}"
+      th:classappend="${#strings.startsWith(paginaActual, '/reportes/ocupacion') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="chart-column" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Ocupación</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'REPORTE_LISTAR')}"
+      th:href="@{/reportes/movimientos}"
+      th:classappend="${#strings.startsWith(paginaActual, '/reportes/movimientos') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="arrow-left-right" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Movimientos</span>
+    </a>
+
+    <a
+      th:if="${#sets.contains(permisos, 'AUDITORIA_LISTAR')}"
+      th:href="@{/auditoria}"
+      th:classappend="${#strings.startsWith(paginaActual, '/auditoria') ? 'sidebar-activo' : ''}"
+      class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+      <span class="etiqueta">Auditoría</span>
+    </a>
+  </nav>
+
+  <script th:src="@{/js/lucide.min.js}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      lucide.createIcons();
+
+      // Tooltip flotante para el sidebar colapsado (position: fixed
+      // para que no lo recorte el overflow del panel).
+      var panel = document.getElementById("sidebar-panel");
+      var tooltip = document.createElement("div");
+
+      tooltip.style.cssText =
+        "position:fixed;display:none;z-index:100;background:#0f172a;" +
+        "color:#f8fafc;padding:4px 10px;border-radius:6px;font-size:12px;" +
+        "line-height:1.4;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2);" +
+        "pointer-events:none;";
+
+      document.body.appendChild(tooltip);
+
+      document.addEventListener("mouseover", function (evento) {
+        var enlace = evento.target.closest("#sidebar-panel nav a");
+
+        if (!enlace || !panel.classList.contains("sidebar-colapsado")) {
+          tooltip.style.display = "none";
+          return;
+        }
+
+        var etiqueta = enlace.querySelector(".etiqueta");
+        if (!etiqueta) return;
+
+        var rectangulo = enlace.getBoundingClientRect();
+
+        tooltip.textContent = etiqueta.textContent;
+        tooltip.style.left = rectangulo.right + 12 + "px";
+        tooltip.style.top = rectangulo.top + rectangulo.height / 2 + "px";
+        tooltip.style.transform = "translateY(-50%)";
+        tooltip.style.display = "block";
+      });
+
+      document.addEventListener("mouseout", function (evento) {
+        if (!evento.target.closest("#sidebar-panel nav a")) return;
+        tooltip.style.display = "none";
+      });
+
+      // En móvil, al navegar se cierra el overlay del sidebar
+      panel.querySelectorAll("nav a").forEach(function (enlace) {
+        enlace.addEventListener("click", function () {
+          if (window.matchMedia("(max-width: 1023px)").matches) {
+            panel.classList.remove("sidebar-abierto");
+          }
+        });
+      });
+
+      // En móvil, al tocar fuera del panel abierto se cierra
+      document.addEventListener("click", function (evento) {
+        if (!window.matchMedia("(max-width: 1023px)").matches) return;
+        if (!panel.classList.contains("sidebar-abierto")) return;
+        if (evento.target.closest("#sidebar-panel")) return;
+        if (evento.target.closest("#btn-sidebar")) return;
+
+        panel.classList.remove("sidebar-abierto");
+      });
+    });
+  </script>
+</aside>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Micromovilidad UTP</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100 min-h-screen">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <div th:replace="~{fragments/mensajes :: mensajes}"></div>
+
+        <main class="max-w-6xl p-4 md:p-8">
+          <div class="bg-white rounded-xl shadow p-4 md:p-8 mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800">
+              Sistema de Micromovilidad UTP
+            </h1>
+
+            <p class="text-slate-500 mt-3">Bienvenido al sistema de gestión.</p>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <a
+              th:if="${#sets.contains(permisos, 'INGRESO_REGISTRAR')}"
+              th:href="@{/acceso/ingreso}"
+              class="bg-white rounded-xl shadow p-6 hover:shadow-md flex items-start gap-4"
+            >
+              <span class="text-[#0060F2]">
+                <i data-lucide="log-in" class="w-6 h-6"></i>
+              </span>
+
+              <span>
+                <span class="block font-semibold text-slate-800">
+                  Registrar ingreso
+                </span>
+
+                <span class="block text-sm text-slate-500 mt-1">
+                  Garita · entrada
+                </span>
+              </span>
+            </a>
+
+            <a
+              th:if="${#sets.contains(permisos, 'SALIDA_REGISTRAR')}"
+              th:href="@{/acceso/salida}"
+              class="bg-white rounded-xl shadow p-6 hover:shadow-md flex items-start gap-4"
+            >
+              <span class="text-[#0060F2]">
+                <i data-lucide="log-out" class="w-6 h-6"></i>
+              </span>
+
+              <span>
+                <span class="block font-semibold text-slate-800">
+                  Registrar salida
+                </span>
+
+                <span class="block text-sm text-slate-500 mt-1">
+                  Garita · salida
+                </span>
+              </span>
+            </a>
+
+            <a
+              th:if="${#sets.contains(permisos, 'DISPONIBILIDAD_LISTAR')}"
+              th:href="@{/monitoreo}"
+              class="bg-white rounded-xl shadow p-6 hover:shadow-md flex items-start gap-4"
+            >
+              <span class="text-[#0060F2]">
+                <i data-lucide="activity" class="w-6 h-6"></i>
+              </span>
+
+              <span>
+                <span class="block font-semibold text-slate-800">
+                  Monitoreo
+                </span>
+
+                <span class="block text-sm text-slate-500 mt-1">
+                  Aforo en tiempo real
+                </span>
+              </span>
+            </a>
+
+            <a
+              th:if="${#sets.contains(permisos, 'USUARIO_LISTAR')}"
+              th:href="@{/usuarios}"
+              class="bg-white rounded-xl shadow p-6 hover:shadow-md flex items-start gap-4"
+            >
+              <span class="text-[#0060F2]">
+                <i data-lucide="users" class="w-6 h-6"></i>
+              </span>
+
+              <span>
+                <span class="block font-semibold text-slate-800">
+                  Usuarios
+                </span>
+
+                <span class="block text-sm text-slate-500 mt-1">
+                  Gestión de cuentas
+                </span>
+              </span>
+            </a>
+
+            <a
+              th:if="${#sets.contains(permisos, 'VEHICULO_PROPIO')}"
+              th:href="@{/mis-vehiculos}"
+              class="bg-white rounded-xl shadow p-6 hover:shadow-md flex items-start gap-4"
+            >
+              <span class="text-[#0060F2]">
+                <i data-lucide="bike" class="w-6 h-6"></i>
+              </span>
+
+              <span>
+                <span class="block font-semibold text-slate-800">
+                  Mis vehículos
+                </span>
+
+                <span class="block text-sm text-slate-500 mt-1">
+                  Credenciales QR
+                </span>
+              </span>
+            </a>
+
+            <a
+              th:if="${#sets.contains(permisos, 'TICKET_PROPIO')}"
+              th:href="@{/mis-tickets}"
+              class="bg-white rounded-xl shadow p-6 hover:shadow-md flex items-start gap-4"
+            >
+              <span class="text-[#0060F2]">
+                <i data-lucide="ticket" class="w-6 h-6"></i>
+              </span>
+
+              <span>
+                <span class="block font-semibold text-slate-800">
+                  Mis tickets
+                </span>
+
+                <span class="block text-sm text-slate-500 mt-1">
+                  Visitas e historial
+                </span>
+              </span>
+            </a>
+
+            <a
+              th:if="${#sets.contains(permisos, 'REPORTE_LISTAR')}"
+              th:href="@{/reportes/ocupacion}"
+              class="bg-white rounded-xl shadow p-6 hover:shadow-md flex items-start gap-4"
+            >
+              <span class="text-[#0060F2]">
+                <i data-lucide="chart-column" class="w-6 h-6"></i>
+              </span>
+
+              <span>
+                <span class="block font-semibold text-slate-800">
+                  Reportes
+                </span>
+
+                <span class="block text-sm text-slate-500 mt-1">
+                  Ocupación y movimientos
+                </span>
+              </span>
+            </a>
+
+            <a
+              th:if="${#sets.contains(permisos, 'AUDITORIA_LISTAR')}"
+              th:href="@{/auditoria}"
+              class="bg-white rounded-xl shadow p-6 hover:shadow-md flex items-start gap-4"
+            >
+              <span class="text-[#0060F2]">
+                <i data-lucide="file-text" class="w-6 h-6"></i>
+              </span>
+
+              <span>
+                <span class="block font-semibold text-slate-800">
+                  Auditoría
+                </span>
+
+                <span class="block text-sm text-slate-500 mt-1">
+                  Registro de acciones
+                </span>
+              </span>
+            </a>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

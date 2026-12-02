@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Garita · Ingreso</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <div th:replace="~{fragments/mensajes :: mensajes}"></div>
+
+        <main id="contenido-principal" class="p-4 md:p-8 max-w-4xl">
+          <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Registrar ingreso</h1>
+
+          <p class="text-slate-500 mt-2 mb-8">
+            Escanee la credencial del vehículo o busque por documento o placa.
+          </p>
+
+          <div
+            th:if="${ticketGenerado != null}"
+            class="bg-green-50 border border-green-300 rounded-xl p-5 mb-6"
+          >
+            <p class="font-semibold text-green-800">Ingreso confirmado</p>
+
+            <p class="text-sm text-green-700 mt-1">
+              Ticket <span class="font-mono" th:text="${ticketGenerado}"></span> ·
+              espacio <span th:text="${ticketEspacio}"></span>
+            </p>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <form method="get" data-ajax-vista data-ajax-destino="#resultados-acceso" th:action="@{/acceso/ingreso}" class="flex flex-wrap gap-3">
+              <input
+                type="search"
+                name="q"
+                th:value="${q}"
+                data-foco
+                placeholder="Código QR, placa o documento..."
+                class="flex-1 min-w-52 border border-slate-300 rounded-lg px-4 py-3"
+              />
+
+              <button
+                type="submit"
+                class="bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg px-5 py-3"
+              >
+                Buscar
+              </button>
+            </form>
+
+            <p class="text-xs text-slate-400 mt-3">
+              También puede pegar el código del lector USB tipo teclado.
+            </p>
+          </div>
+
+          <div id="resultados-acceso">
+            <div th:if="${vehiculo == null}" class="bg-white rounded-xl shadow-sm p-6 text-slate-500">
+            Busque un vehículo por credencial, placa o documento para continuar.
+          </div>
+
+          <div th:if="${vehiculo != null}" class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+              <h2 class="font-semibold text-slate-700 mb-4">
+                Vehículo identificado
+              </h2>
+
+              <dl class="text-sm space-y-2">
+                <div class="flex justify-between">
+                  <dt class="text-slate-500">Serie / placa</dt>
+                  <dd class="font-medium" th:text="${vehiculo.seriePlaca}"></dd>
+                </div>
+
+                <div class="flex justify-between">
+                  <dt class="text-slate-500">Tipo</dt>
+                  <dd th:text="${vehiculo.tipo}"></dd>
+                </div>
+
+                <div class="flex justify-between">
+                  <dt class="text-slate-500">Marca / modelo / color</dt>
+                  <dd>
+                    <span th:text="${vehiculo.marca}"></span> ·
+                    <span th:text="${vehiculo.modelo}"></span> ·
+                    <span th:text="${vehiculo.color}"></span>
+                  </dd>
+                </div>
+
+                <div class="flex justify-between">
+                  <dt class="text-slate-500">Propietario</dt>
+                  <dd class="font-medium">
+                    <span th:text="${vehiculo.propietario.nombres}"></span>
+                    <span th:text="${vehiculo.propietario.apellidos}"></span>
+                  </dd>
+                </div>
+
+                <div class="flex justify-between">
+                  <dt class="text-slate-500">Documento</dt>
+                  <dd th:text="${vehiculo.propietario.documento}"></dd>
+                </div>
+              </dl>
+
+              <div
+                th:if="${!vehiculo.activo}"
+                class="mt-4 bg-red-50 text-red-700 text-sm rounded-lg p-3"
+              >
+                El vehículo está inhabilitado y no puede ingresar.
+              </div>
+
+              <div class="mt-4 bg-amber-50 text-amber-700 text-sm rounded-lg p-3">
+                Verifique físicamente la identidad antes de continuar.
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+              <h2 class="font-semibold text-slate-700 mb-4">
+                Zona y disponibilidad
+              </h2>
+
+              <form method="post" data-ajax-vista th:attr="data-recargar=@{/acceso/ingreso}" th:action="@{/acceso/ingreso}">
+                <input type="hidden" name="vehiculoId" th:value="${vehiculo.id}" />
+
+                <label class="block text-sm text-slate-500 mb-2" for="zonaId">
+                  Zona compatible
+                </label>
+
+                <select
+                  id="zonaId"
+                  name="zonaId"
+                  required
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3 mb-4"
+                >
+                  <option value="">Seleccione una zona</option>
+
+                  <option
+                    th:each="z : ${zonas}"
+                    th:value="${z.id}"
+                    th:disabled="${z.libres == 0}"
+                    th:text="${z.nombre + ' · ' + z.campus + ' (' + z.libres + ' libre/s)'}"
+                  ></option>
+                </select>
+
+                <button
+                  type="submit"
+                  th:disabled="${!vehiculo.activo}"
+                  class="w-full bg-green-600 hover:bg-green-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg py-3 font-semibold"
+                >
+                  Confirmar ingreso
+                </button>
+              </form>
+
+              <p class="text-xs text-slate-400 mt-3">
+                Se asignará el primer espacio libre y se generará el ticket en la
+                misma transacción.
+              </p>
+            </div>
+          </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/vistas-ajax.js}"></script>
+  </body>
+</html>

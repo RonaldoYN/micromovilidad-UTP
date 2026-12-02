@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Garita · Búsqueda asistida</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main id="contenido-principal" class="p-4 md:p-8 max-w-4xl">
+          <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Búsqueda asistida</h1>
+
+          <p class="text-slate-500 mt-2 mb-8">
+            Para atención sin celular: busque por documento, código UTP o serie/placa.
+          </p>
+
+          <form
+            method="get"
+            data-ajax-vista
+            data-ajax-destino="#resultados-acceso"
+            th:action="@{/acceso/buscar}"
+            class="bg-white rounded-xl shadow-sm p-6 mb-6"
+          >
+            <div class="flex flex-wrap gap-3">
+              <input
+                type="search"
+                name="q"
+                th:value="${consulta}"
+                data-foco
+                placeholder="Documento, código UTP, placa o ticket..."
+                class="flex-1 min-w-52 border border-slate-300 rounded-lg px-4 py-3"
+              />
+
+              <button
+                type="submit"
+                class="bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg px-5 py-3"
+              >
+                Buscar
+              </button>
+            </div>
+          </form>
+
+          <div id="resultados-acceso">
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="p-4">Documento</th>
+                    <th class="p-4">Persona</th>
+                    <th class="p-4">Vehículo</th>
+                    <th class="p-4">Estado</th>
+                    <th class="p-4">Acción</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr
+                    th:each="r : ${resultados}"
+                    class="border-t border-slate-100 hover:bg-slate-50"
+                  >
+                    <td class="p-4" th:text="${r.documento}"></td>
+
+                    <td class="p-4 font-medium" th:text="${r.nombre}"></td>
+
+                    <td class="p-4" th:text="${r.vehiculo}"></td>
+
+                    <td class="p-4">
+                      <span
+                        th:if="${#strings.startsWith(r.estado, 'Sin')}"
+                        class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full"
+                        th:text="${r.estado}"
+                      ></span>
+
+                      <span
+                        th:unless="${#strings.startsWith(r.estado, 'Sin')}"
+                        class="bg-green-100 text-green-700 px-3 py-1 rounded-full"
+                        th:text="${r.estado}"
+                      ></span>
+                    </td>
+
+                    <td class="p-4">
+                      <div class="flex items-center gap-2">
+                        <a
+                          th:href="@{/acceso/ingreso(vehiculoId=${r.vehiculoId})}"
+                          title="Registrar ingreso"
+                          aria-label="Registrar ingreso"
+                          class="p-2 rounded-lg hover:bg-slate-100 text-blue-600"
+                        >
+                          <i data-lucide="log-in" class="w-4 h-4"></i>
+                        </a>
+
+                        <a
+                          th:if="${r.ticketCodigo != null}"
+                          th:href="@{/acceso/salida(q=${r.ticketCodigo})}"
+                          title="Ver ticket activo"
+                          aria-label="Ver ticket activo"
+                          class="p-2 rounded-lg hover:bg-slate-100 text-blue-600"
+                        >
+                          <i data-lucide="ticket" class="w-4 h-4"></i>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr th:if="${#lists.isEmpty(resultados)}">
+                    <td colspan="5" class="p-4 md:p-8 text-center text-slate-500">
+                      Sin resultados para la consulta.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/vistas-ajax.js}"></script>
+  </body>
+</html>

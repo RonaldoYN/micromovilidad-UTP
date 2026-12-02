@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reportes · Ocupación</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main id="contenido-principal" class="p-4 md:p-8">
+          <h1 class="text-2xl md:text-3xl font-bold text-slate-800">
+            Reporte de ocupación
+          </h1>
+
+          <p class="text-slate-500 mt-2 mb-8">
+            Resumen de movimientos y permanencia.
+          </p>
+
+          <form method="get" data-ajax-vista th:action="@{/reportes/ocupacion}" class="mb-6 flex flex-wrap gap-3">
+            <input
+              type="date"
+              name="desde"
+              th:value="${desde}"
+              class="border border-slate-300 rounded-lg px-4 py-2"
+            />
+
+            <input
+              type="date"
+              name="hasta"
+              th:value="${hasta}"
+              class="border border-slate-300 rounded-lg px-4 py-2"
+            />
+
+            <select
+              name="campusId"
+              onchange="this.form.requestSubmit()"
+              class="border border-slate-300 rounded-lg px-4 py-2"
+            >
+              <option value="">Todos los campus</option>
+
+              <option
+                th:each="c : ${campus}"
+                th:value="${c.id}"
+                th:selected="${campusId != null and campusId == c.id}"
+                th:text="${c.nombre}"
+              ></option>
+            </select>
+
+            <button
+              type="submit"
+              class="bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg px-5 py-2"
+            >
+              Aplicar
+            </button>
+          </form>
+
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+              <p class="text-slate-500 text-sm">Ingresos</p>
+              <h2 class="text-3xl font-bold" th:text="${resumen.totalIngresos}">0</h2>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+              <p class="text-slate-500 text-sm">Salidas</p>
+              <h2 class="text-3xl font-bold" th:text="${resumen.totalSalidas}">0</h2>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+              <p class="text-slate-500 text-sm">Visitas activas</p>
+              <h2 class="text-3xl font-bold text-green-600" th:text="${resumen.activas}">0</h2>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+              <p class="text-slate-500 text-sm">Ocupación actual</p>
+              <h2 class="text-3xl font-bold" th:text="|${resumen.ocupacionActual} %|">0 %</h2>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+              <p class="text-slate-500 text-sm">Permanencia promedio</p>
+              <h2 class="text-3xl font-bold text-blue-600" th:text="${resumen.promedioDuracion}">
+                —
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+              <h2 class="font-semibold text-slate-700 mb-4">
+                Ingresos por hora
+              </h2>
+
+              <div class="flex items-end gap-3 h-48">
+                <div
+                  th:each="h : ${resumen.porHora}"
+                  class="flex-1 flex flex-col items-center gap-2"
+                >
+                  <span class="text-xs text-slate-500" th:text="${h.ingresos}"></span>
+
+                  <div
+                    class="w-full bg-[#0060F2] rounded-t"
+                    th:style="'height: ' + ${h.porcentaje} + '%'"
+                  ></div>
+
+                  <span class="text-xs text-slate-400" th:text="${h.hora}"></span>
+                </div>
+              </div>
+
+              <p
+                th:if="${#lists.isEmpty(resumen.porHora)}"
+                class="text-sm text-slate-500"
+              >
+                Sin ingresos registrados en el periodo.
+              </p>
+
+              <p class="text-xs text-slate-400 mt-4">
+                Franja asignada por hora de ingreso. Promedios calculados solo
+                sobre tickets cerrados.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+              <h2 class="font-semibold text-slate-700 mb-4">
+                Incidencias del periodo
+              </h2>
+
+              <ul class="text-sm space-y-3">
+                <li
+                  th:each="i : ${resumen.incidencias}"
+                  class="border-l-4 border-amber-500 pl-3"
+                >
+                  <p class="font-medium" th:text="${i.ticket}"></p>
+
+                  <p class="text-slate-500">
+                    <span th:text="${i.descripcion}"></span> ·
+                    <span th:text="${i.responsable}"></span>
+                  </p>
+                </li>
+              </ul>
+
+              <p
+                th:if="${#lists.isEmpty(resumen.incidencias)}"
+                class="text-sm text-slate-500"
+              >
+                Sin incidencias registradas en el periodo.
+              </p>
+
+              <p class="text-xs text-slate-400 mt-4">
+                Las incidencias no autorizan la salida.
+              </p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/vistas-ajax.js}"></script>
+  </body>
+</html>

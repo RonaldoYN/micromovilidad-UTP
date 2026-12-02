@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis vehículos</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <div th:replace="~{fragments/mensajes :: mensajes}"></div>
+
+        <main id="contenido-principal" class="p-4 md:p-8">
+          <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Mis vehículos</h1>
+
+              <p class="text-slate-500 mt-2">
+                Vehículos registrados a tu nombre y sus credenciales QR.
+              </p>
+            </div>
+
+            <a
+              th:href="@{/mis-vehiculos}"
+              data-ajax-vista
+              class="bg-[#0060F2] hover:bg-[#004FCC] text-white px-5 py-3 rounded-lg font-medium"
+            >
+              + Nuevo vehículo
+            </a>
+          </div>
+
+          <form
+            method="post"
+            data-ajax-vista
+            th:action="@{${form.id == null ? '/mis-vehiculos' : '/mis-vehiculos/' + form.id + '/editar'}}"
+            th:object="${form}"
+            class="bg-white rounded-xl shadow-sm p-6 mb-6"
+          >
+            <h2 class="font-semibold text-slate-700 mb-4">
+              <span th:text="${form.id == null ? 'Registrar vehículo' : 'Editar vehículo'}">
+                Registrar vehículo
+              </span>
+            </h2>
+
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="tipo">
+                  Tipo
+                </label>
+
+                <select
+                  id="tipo"
+                  th:field="*{tipo}"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                >
+                  <option value="">Seleccione el tipo</option>
+
+                  <option
+                    th:each="t : ${tipos}"
+                    th:value="${t}"
+                    th:text="${t}"
+                  ></option>
+                </select>
+
+                <p
+                  th:if="${#fields.hasErrors('tipo')}"
+                  th:errors="*{tipo}"
+                  class="text-red-600 text-xs mt-1"
+                ></p>
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="seriePlaca">
+                  Serie / placa
+                </label>
+
+                <input
+                  type="text"
+                  th:field="*{seriePlaca}"
+                  placeholder="Ej. ABC-123"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+
+                <p
+                  th:if="${#fields.hasErrors('seriePlaca')}"
+                  th:errors="*{seriePlaca}"
+                  class="text-red-600 text-xs mt-1"
+                ></p>
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="marca">
+                  Marca
+                </label>
+
+                <input
+                  type="text"
+                  th:field="*{marca}"
+                  placeholder="Ej. Trek"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+
+                <p
+                  th:if="${#fields.hasErrors('marca')}"
+                  th:errors="*{marca}"
+                  class="text-red-600 text-xs mt-1"
+                ></p>
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="modelo">
+                  Modelo
+                </label>
+
+                <input
+                  type="text"
+                  th:field="*{modelo}"
+                  placeholder="Ej. FX 2"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+
+                <p
+                  th:if="${#fields.hasErrors('modelo')}"
+                  th:errors="*{modelo}"
+                  class="text-red-600 text-xs mt-1"
+                ></p>
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="color">
+                  Color
+                </label>
+
+                <input
+                  type="text"
+                  th:field="*{color}"
+                  placeholder="Ej. Rojo"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+
+                <p
+                  th:if="${#fields.hasErrors('color')}"
+                  th:errors="*{color}"
+                  class="text-red-600 text-xs mt-1"
+                ></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-5">
+              <button
+                type="submit"
+                class="bg-[#0060F2] hover:bg-[#004FCC] text-white px-5 py-3 rounded-lg font-medium"
+                th:text="${form.id == null ? 'Registrar vehículo' : 'Guardar cambios'}"
+              >
+                Registrar vehículo
+              </button>
+
+              <a
+                th:if="${form.id != null}"
+                th:href="@{/mis-vehiculos}"
+                data-ajax-vista
+                class="border border-slate-300 rounded-lg px-5 py-3 text-slate-600 hover:bg-slate-50"
+              >
+                Cancelar edición
+              </a>
+            </div>
+          </form>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div
+              th:each="vehiculo : ${vehiculos}"
+              class="bg-white rounded-xl shadow-sm p-6"
+            >
+              <div class="flex justify-between items-start gap-4">
+                <div>
+                  <h2
+                    class="text-xl font-bold text-slate-800"
+                    th:text="${vehiculo.seriePlaca}"
+                  >
+                    ABC-123
+                  </h2>
+
+                  <p class="text-slate-500 mt-1">
+                    <span th:text="${vehiculo.marca}">Trek</span> ·
+                    <span th:text="${vehiculo.modelo}">FX 2</span> ·
+                    <span th:text="${vehiculo.color}">Rojo</span>
+                  </p>
+                </div>
+
+                <span
+                  class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm"
+                  th:text="${vehiculo.tipo}"
+                >
+                  BICICLETA
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-6 mt-6">
+                <div class="text-center">
+                  <img
+                    th:src="@{/qr/{codigo}(codigo=${vehiculo.codigoQr}, lado=180)}"
+                    alt="Credencial QR"
+                    class="w-28 h-28 bg-white border rounded-lg p-1"
+                  />
+
+                  <p
+                    class="text-[10px] text-slate-400 mt-1 break-all max-w-28"
+                    th:text="${vehiculo.codigoQr}"
+                  ></p>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                  <span
+                    th:if="${vehiculo.activo}"
+                    class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm"
+                  >
+                    Activo
+                  </span>
+
+                  <span
+                    th:unless="${vehiculo.activo}"
+                    class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm"
+                  >
+                    Inactivo
+                  </span>
+
+                  <div class="flex items-center gap-2">
+                    <a
+                      th:href="@{/mis-vehiculos(editar=${vehiculo.id})}"
+                      data-ajax-vista
+                      title="Editar"
+                      aria-label="Editar"
+                      class="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                    >
+                      <i data-lucide="pencil" class="w-5 h-5"></i>
+                    </a>
+
+                    <form
+                      method="post"
+                      data-ajax-vista
+                      th:action="@{/mis-vehiculos/{id}/qr(id=${vehiculo.id})}"
+                    >
+                      <button
+                        type="submit"
+                        title="Regenerar QR"
+                        aria-label="Regenerar QR"
+                        class="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                      >
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                      </button>
+                    </form>
+
+                    <form
+                      method="post"
+                      data-ajax
+                      th:attr="data-confirm=${vehiculo.activo ? '¿Inhabilitar este vehículo?' : '¿Habilitar este vehículo?'}"
+                      th:action="@{/mis-vehiculos/{id}/estado(id=${vehiculo.id})}"
+                    >
+                      <input
+                        type="hidden"
+                        name="activo"
+                        th:value="${!vehiculo.activo}"
+                      />
+
+                      <button
+                        type="submit"
+                        th:title="${vehiculo.activo ? 'Inhabilitar' : 'Habilitar'}"
+                        th:aria-label="${vehiculo.activo ? 'Inhabilitar' : 'Habilitar'}"
+                        th:classappend="${vehiculo.activo ? 'text-red-600' : 'text-green-600'}"
+                        class="p-2 rounded-lg hover:bg-slate-100"
+                      >
+                        <i data-lucide="power" class="w-5 h-5"></i>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            th:if="${#lists.isEmpty(vehiculos)}"
+            class="bg-white rounded-xl shadow-sm p-8 text-center text-slate-500"
+          >
+            Aún no tienes vehículos registrados.
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/vistas-ajax.js}"></script>
+  </body>
+</html>

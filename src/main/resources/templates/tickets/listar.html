@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis tickets</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main class="p-4 md:p-8 max-w-4xl">
+          <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Mis tickets</h1>
+
+          <p class="text-slate-500 mt-2 mb-8">
+            Visitas activas e historial de estacionamiento.
+          </p>
+
+          <div
+            th:if="${activo != null}"
+            class="bg-white rounded-xl shadow-lg border-2 border-green-500 p-6 mb-8"
+          >
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <p class="text-sm text-slate-500">Visita activa</p>
+
+                <h2
+                  class="text-2xl font-bold text-slate-800 break-all"
+                  th:text="${activo.codigoQr}"
+                ></h2>
+              </div>
+
+              <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full font-medium">
+                Activo
+              </span>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mt-6">
+              <dl class="text-sm space-y-2">
+                <div class="flex justify-between gap-4">
+                  <dt class="text-slate-500">Campus</dt>
+                  <dd class="font-medium" th:text="${activo.campus}"></dd>
+                </div>
+
+                <div class="flex justify-between gap-4">
+                  <dt class="text-slate-500">Zona</dt>
+                  <dd th:text="${activo.zona}"></dd>
+                </div>
+
+                <div class="flex justify-between gap-4">
+                  <dt class="text-slate-500">Espacio</dt>
+                  <dd th:text="${activo.espacio}"></dd>
+                </div>
+
+                <div class="flex justify-between gap-4">
+                  <dt class="text-slate-500">Ingreso</dt>
+                  <dd th:text="${activo.ingreso}"></dd>
+                </div>
+              </dl>
+
+              <div class="flex flex-col items-center gap-2">
+                <img
+                  th:src="@{/qr/{codigo}(codigo=${activo.codigoQr}, lado=200)}"
+                  alt="QR de salida"
+                  class="w-36 h-36 bg-white border rounded-lg p-1"
+                />
+
+                <p class="text-xs text-slate-400 text-center">
+                  Muéstrelo en la garita para salir
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            th:if="${activo == null}"
+            class="bg-white rounded-xl shadow-sm p-6 mb-8 text-center text-slate-500"
+          >
+            No tienes visitas activas.
+          </div>
+
+          <h2 class="font-semibold text-slate-700 mb-4">Historial</h2>
+
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="p-4">Ticket</th>
+                    <th class="p-4">Campus</th>
+                    <th class="p-4">Ingreso</th>
+                    <th class="p-4">Salida</th>
+                    <th class="p-4">Duración</th>
+                    <th class="p-4">Estado</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr
+                    th:each="t : ${historial}"
+                    class="border-t border-slate-100 hover:bg-slate-50"
+                  >
+                    <td class="p-4 font-medium break-all" th:text="${t.codigoQr}"></td>
+
+                    <td class="p-4" th:text="${t.campus}"></td>
+
+                    <td class="p-4" th:text="${t.ingreso}"></td>
+
+                    <td class="p-4" th:text="${t.salida}"></td>
+
+                    <td class="p-4" th:text="${t.duracion}"></td>
+
+                    <td class="p-4">
+                      <span class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full">
+                        Cerrado
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr th:if="${#lists.isEmpty(historial)}">
+                    <td colspan="6" class="p-4 md:p-8 text-center text-slate-500">
+                      Sin visitas anteriores.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,243 @@
+<div th:fragment="resultados" class="overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-slate-50 text-slate-600">
+      <tr>
+        <th class="p-4">ID</th>
+        <th class="p-4">Nombres y apellidos</th>
+        <th class="p-4">Correo</th>
+        <th class="p-4">Usuario</th>
+        <th class="p-4">Rol</th>
+        <th class="p-4">Estado</th>
+        <th class="p-4">Acciones</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr
+        th:each="usuario : ${usuarios}"
+        class="fila-usuario border-t border-slate-100 hover:bg-slate-50"
+      >
+        <td class="p-4" th:text="${usuario.id}"></td>
+
+        <td
+          class="p-4 font-medium"
+          th:text="|${usuario.nombres} ${usuario.apellidos}|"
+        ></td>
+
+        <td class="p-4" th:text="${usuario.correo}"></td>
+
+        <td class="p-4" th:text="${usuario.username}"></td>
+
+        <td class="p-4">
+          <span
+            class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full"
+            th:text="${usuario.rol}"
+          >
+          </span>
+        </td>
+
+        <td class="p-4">
+          <span
+            th:if="${usuario.activo}"
+            class="bg-green-100 text-green-700 px-3 py-1 rounded-full"
+          >
+            Activo
+          </span>
+
+          <span
+            th:unless="${usuario.activo}"
+            class="bg-red-100 text-red-700 px-3 py-1 rounded-full"
+          >
+            Inactivo
+          </span>
+        </td>
+
+        <td class="p-4">
+          <div class="flex items-center gap-2">
+            <button
+              th:if="${permisos.contains('USUARIO_EDITAR')}"
+              type="button"
+              th:onclick="|abrirModalUsuario(${usuario.id})|"
+              title="Editar"
+              aria-label="Editar"
+              class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+            >
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+
+            <form
+              method="post"
+              th:action="@{/usuarios/{id}/estado(id=${usuario.id})}"
+              data-ajax
+              data-confirm="¿Desea cambiar el estado del usuario?"
+            >
+              <input
+                type="hidden"
+                name="activo"
+                th:value="${!usuario.activo}"
+              />
+
+              <button
+                type="submit"
+                th:title="${usuario.activo ? 'Desactivar' : 'Activar'}"
+                th:aria-label="${usuario.activo ? 'Desactivar' : 'Activar'}"
+                th:class="${usuario.activo
+                  ? 'p-2 rounded-lg hover:bg-slate-100 text-red-600 cursor-pointer'
+                  : 'p-2 rounded-lg hover:bg-slate-100 text-green-600 cursor-pointer'}"
+              >
+                <i data-lucide="power" class="w-4 h-4"></i>
+              </button>
+            </form>
+
+            <button
+              th:if="${permisos.contains('USUARIO_EDITAR')}"
+              type="button"
+              th:onclick="|abrirModalPassword(${usuario.id})|"
+              title="Cambiar contraseña"
+              aria-label="Cambiar contraseña"
+              class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+            >
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+
+      <tr th:if="${#lists.isEmpty(usuarios)}">
+        <td colspan="7" class="p-4 md:p-8 text-center text-slate-500">
+          No existen usuarios registrados.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Paginación -->
+
+  <div
+    class="flex flex-wrap justify-between items-center gap-3 p-5 border-t"
+  >
+    <p
+      class="text-sm text-slate-500"
+      th:text="|${pagina.totalElements} registros encontrados|"
+    ></p>
+
+    <div class="flex items-center gap-1">
+      <a
+        th:if="${pagina.hasPrevious()}"
+        th:href="@{/usuarios(
+          pagina=0,
+          cantidad=${pagina.size},
+          buscar=${buscar},
+          activo=${activo},
+          rol=${rol}
+        )}"
+        title="Primera página"
+        class="border rounded-lg px-3 py-2"
+      >
+        «
+      </a>
+
+      <span
+        th:unless="${pagina.hasPrevious()}"
+        title="Primera página"
+        class="border rounded-lg px-3 py-2 text-slate-300"
+      >
+        «
+      </span>
+
+      <a
+        th:if="${pagina.hasPrevious()}"
+        th:href="@{/usuarios(
+          pagina=${pagina.number - 1},
+          cantidad=${pagina.size},
+          buscar=${buscar},
+          activo=${activo},
+          rol=${rol}
+        )}"
+        title="Página anterior"
+        class="border rounded-lg px-3 py-2"
+      >
+        ‹
+      </a>
+
+      <span
+        th:unless="${pagina.hasPrevious()}"
+        title="Página anterior"
+        class="border rounded-lg px-3 py-2 text-slate-300"
+      >
+        ‹
+      </span>
+
+      <th:block th:if="${pagina.totalPages > 0}">
+        <th:block
+          th:each="n : ${#numbers.sequence(inicioPagina, finPagina)}"
+        >
+          <a
+            th:if="${n != pagina.number}"
+            th:href="@{/usuarios(
+              pagina=${n},
+              cantidad=${pagina.size},
+              buscar=${buscar},
+              activo=${activo},
+              rol=${rol}
+            )}"
+            th:text="${n + 1}"
+            class="border rounded-lg px-3 py-2"
+          ></a>
+
+          <span
+            th:if="${n == pagina.number}"
+            th:text="${n + 1}"
+            class="border rounded-lg px-3 py-2 bg-[#0060F2] text-white"
+          ></span>
+        </th:block>
+      </th:block>
+
+      <a
+        th:if="${pagina.hasNext()}"
+        th:href="@{/usuarios(
+          pagina=${pagina.number + 1},
+          cantidad=${pagina.size},
+          buscar=${buscar},
+          activo=${activo},
+          rol=${rol}
+        )}"
+        title="Página siguiente"
+        class="border rounded-lg px-3 py-2"
+      >
+        ›
+      </a>
+
+      <span
+        th:unless="${pagina.hasNext()}"
+        title="Página siguiente"
+        class="border rounded-lg px-3 py-2 text-slate-300"
+      >
+        ›
+      </span>
+
+      <a
+        th:if="${pagina.hasNext()}"
+        th:href="@{/usuarios(
+          pagina=${pagina.totalPages - 1},
+          cantidad=${pagina.size},
+          buscar=${buscar},
+          activo=${activo},
+          rol=${rol}
+        )}"
+        title="Última página"
+        class="border rounded-lg px-3 py-2"
+      >
+        »
+      </a>
+
+      <span
+        th:unless="${pagina.hasNext()}"
+        title="Última página"
+        class="border rounded-lg px-3 py-2 text-slate-300"
+      >
+        »
+      </span>
+    </div>
+  </div>
+</div>

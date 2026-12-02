@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de usuarios</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main class="p-4 md:p-8">
+          <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-bold text-slate-800">
+                Gestión de usuarios
+              </h1>
+
+              <p class="text-slate-500 mt-2">
+                Administra los usuarios registrados en el sistema.
+              </p>
+            </div>
+
+            <button
+              th:if="${permisos.contains('USUARIO_CREAR')}"
+              type="button"
+              onclick="abrirModalUsuario(null)"
+              class="bg-[#0060F2] hover:bg-[#004FCC] text-white px-5 py-3 rounded-lg font-medium"
+            >
+              + Nuevo usuario
+            </button>
+          </div>
+
+          <!-- Mensaje de confirmación -->
+
+          <th:block th:if="${mensaje}">
+            <th:block
+              th:replace="~{fragments/toast :: toast('ok', 'Listo', ${mensaje})}"
+            ></th:block>
+          </th:block>
+
+          <th:block th:if="${error}">
+            <th:block
+              th:replace="~{fragments/toast :: toast('error', 'No se pudo completar', ${error})}"
+            ></th:block>
+          </th:block>
+
+          <!-- Indicadores -->
+
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+              <p class="text-slate-500">Total de usuarios</p>
+              <h2 class="text-3xl font-bold" th:text="${totalUsuarios}"></h2>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+              <p class="text-slate-500">Usuarios activos</p>
+              <h2
+                class="text-3xl font-bold text-green-600"
+                th:text="${totalActivos}"
+              ></h2>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm">
+              <p class="text-slate-500">Usuarios inactivos</p>
+              <h2
+                class="text-3xl font-bold text-red-600"
+                th:text="${totalInactivos}"
+              ></h2>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <!-- Filtros: búsqueda con debounce y selects auto-submit -->
+
+            <form
+              id="form-filtros"
+              method="get"
+              th:action="@{/usuarios}"
+              class="flex flex-wrap items-center gap-3 p-5"
+            >
+              <input
+                type="search"
+                name="buscar"
+                th:value="${buscar}"
+                placeholder="Buscar usuario..."
+                oninput="enviarBusquedaUsuario(this.form)"
+                class="border border-slate-300 rounded-lg px-4 py-2 flex-1 min-w-52"
+              />
+
+              <select
+                name="activo"
+                onchange="enviarUsuariosForm(this.form)"
+                class="border border-slate-300 rounded-lg px-4 py-2"
+              >
+                <option value="">Todos los estados</option>
+
+                <option value="true" th:selected="${activo == true}">
+                  Activos
+                </option>
+
+                <option value="false" th:selected="${activo == false}">
+                  Inactivos
+                </option>
+              </select>
+
+              <select
+                name="rol"
+                onchange="enviarUsuariosForm(this.form)"
+                class="border border-slate-300 rounded-lg px-4 py-2"
+              >
+                <option value="">Todos los roles</option>
+
+                <option
+                  value="ADMIN"
+                  th:selected="${rol != null and rol.name() == 'ADMIN'}"
+                >
+                  Administrador
+                </option>
+
+                <option
+                  value="SEGURIDAD"
+                  th:selected="${rol != null and rol.name() == 'SEGURIDAD'}"
+                >
+                  Seguridad
+                </option>
+
+                <option
+                  value="ESTUDIANTE"
+                  th:selected="${rol != null and rol.name() == 'ESTUDIANTE'}"
+                >
+                  Estudiante
+                </option>
+              </select>
+
+              <input type="hidden" name="cantidad" th:value="${pagina.size}" />
+
+              <button
+                type="button"
+                id="btn-limpiar"
+                onclick="limpiarFiltrosUsuarios(event)"
+                title="Limpiar filtros"
+                aria-label="Limpiar filtros"
+                class="border border-slate-300 rounded-lg px-3 py-2.5 flex items-center text-slate-500 hover:text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <i data-lucide="eraser" class="w-5 h-5"></i>
+              </button>
+            </form>
+
+            <div id="resultados-usuarios">
+              <th:block th:replace="~{usuarios/resultados :: resultados}"></th:block>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal de creación / edición de usuario -->
+
+    <div
+      id="modal-usuario"
+      class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4"
+    >
+      <div
+        class="absolute inset-0 bg-black/50"
+        onclick="cerrarModalUsuario()"
+      ></div>
+
+      <div
+        class="relative bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6"
+      >
+        <div class="flex justify-between items-center mb-4">
+          <h2
+            id="modal-usuario-titulo"
+            class="text-lg font-bold text-slate-800"
+          >
+            Nuevo usuario
+          </h2>
+
+          <button
+            type="button"
+            onclick="cerrarModalUsuario()"
+            aria-label="Cerrar"
+            class="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form
+          id="form-usuario"
+          th:action="@{${accion}}"
+          th:object="${usuario}"
+          method="post"
+          onsubmit="return enviarFormUsuario(event)"
+          class="space-y-4"
+        >
+          <div
+            id="error-global"
+            class="hidden bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 text-sm"
+          >
+            <p
+              th:each="error : ${#fields.globalErrors()}"
+              th:text="${error}"
+            ></p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="nombres" class="block text-sm font-medium mb-1">
+                Nombres
+              </label>
+
+              <input
+                type="text"
+                th:field="*{nombres}"
+                maxlength="100"
+                required
+                class="w-full border border-slate-300 rounded-lg px-4 py-2.5"
+              />
+
+              <p th:errors="*{nombres}" data-error-campo="nombres" class="text-red-600 text-xs mt-1"></p>
+            </div>
+
+            <div>
+              <label for="apellidos" class="block text-sm font-medium mb-1">
+                Apellidos
+              </label>
+
+              <input
+                type="text"
+                th:field="*{apellidos}"
+                maxlength="100"
+                required
+                class="w-full border border-slate-300 rounded-lg px-4 py-2.5"
+              />
+
+              <p th:errors="*{apellidos}" data-error-campo="apellidos" class="text-red-600 text-xs mt-1"></p>
+            </div>
+
+            <div>
+              <label for="correo" class="block text-sm font-medium mb-1">
+                Correo electrónico
+              </label>
+
+              <input
+                type="email"
+                th:field="*{correo}"
+                maxlength="150"
+                required
+                class="w-full border border-slate-300 rounded-lg px-4 py-2.5"
+              />
+
+              <p th:errors="*{correo}" data-error-campo="correo" class="text-red-600 text-xs mt-1"></p>
+            </div>
+
+            <div>
+              <label for="username" class="block text-sm font-medium mb-1">
+                Nombre de usuario
+              </label>
+
+              <input
+                type="text"
+                th:field="*{username}"
+                maxlength="50"
+                required
+                class="w-full border border-slate-300 rounded-lg px-4 py-2.5"
+              />
+
+              <p th:errors="*{username}" data-error-campo="username" class="text-red-600 text-xs mt-1"></p>
+            </div>
+
+            <div id="campo-password">
+              <label for="password" class="block text-sm font-medium mb-1">
+                Contraseña
+              </label>
+
+              <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="new-password"
+                minlength="12"
+                th:required="${accion == '/usuarios'}"
+                class="w-full border border-slate-300 rounded-lg px-4 py-2.5"
+              />
+
+              <p id="hint-password" class="hidden text-xs text-slate-500 mt-1">
+                Dejar vacío para conservar la contraseña actual.
+              </p>
+
+              <p th:errors="*{password}" data-error-campo="password" class="text-red-600 text-xs mt-1"></p>
+            </div>
+
+            <div>
+              <label for="rol" class="block text-sm font-medium mb-1">
+                Rol
+              </label>
+
+              <select
+                id="rol"
+                th:field="*{rol}"
+                class="w-full border border-slate-300 rounded-lg px-4 py-2.5"
+              >
+                <option value="ADMIN">Administrador</option>
+                <option value="SEGURIDAD">Seguridad</option>
+                <option value="ESTUDIANTE">Estudiante</option>
+              </select>
+
+              <p th:errors="*{rol}" data-error-campo="rol" class="text-red-600 text-xs mt-1"></p>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onclick="cerrarModalUsuario()"
+              class="px-5 py-2.5 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="px-5 py-2.5 bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg cursor-pointer"
+            >
+              Guardar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal de cambio de contraseña -->
+
+    <div
+      id="modal-password"
+      class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4"
+    >
+      <div
+        class="absolute inset-0 bg-black/50"
+        onclick="cerrarModalPassword()"
+      ></div>
+
+      <div
+        class="relative bg-white rounded-xl shadow-xl w-full max-w-sm p-6"
+      >
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-bold text-slate-800">
+            Cambiar contraseña
+          </h2>
+
+          <button
+            type="button"
+            onclick="cerrarModalPassword()"
+            aria-label="Cerrar"
+            class="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form
+          id="form-password"
+          th:action="@{/usuarios}"
+          method="post"
+          onsubmit="return validarPassword(event) && enviarFormPassword(event)"
+          class="space-y-4"
+        >
+          <div>
+            <label
+              for="password-nueva"
+              class="block text-sm font-medium mb-1"
+            >
+              Nueva contraseña
+            </label>
+
+            <input
+              type="password"
+              id="password-nueva"
+              name="password"
+              minlength="12"
+              autocomplete="new-password"
+              required
+              class="w-full border border-slate-300 rounded-lg px-4 py-2.5"
+            />
+
+            <p class="text-xs text-slate-500 mt-1">
+              Mínimo 12 caracteres.
+            </p>
+          </div>
+
+          <div>
+            <label
+              for="password-confirmacion"
+              class="block text-sm font-medium mb-1"
+            >
+              Confirmar contraseña
+            </label>
+
+            <input
+              type="password"
+              id="password-confirmacion"
+              name="confirmacion"
+              minlength="12"
+              autocomplete="new-password"
+              required
+              class="w-full border border-slate-300 rounded-lg px-4 py-2.5"
+            />
+          </div>
+
+          <p id="error-password" class="hidden text-red-600 text-sm"></p>
+
+          <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">
+            <button
+              type="button"
+              onclick="cerrarModalPassword()"
+              class="px-5 py-2.5 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="submit"
+              class="px-5 py-2.5 bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg"
+            >
+              Guardar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script th:if="${modalAbierto}">
+      (function () {
+        var campo = document.getElementById('campo-password')
+        var formulario = document.getElementById('form-usuario')
+        var esEdicion = /\/editar$/.test(formulario.action)
+        var global = document.getElementById('error-global')
+
+        campo.classList.toggle('hidden', esEdicion)
+
+        if (global && global.textContent.trim()) {
+          global.classList.remove('hidden')
+        }
+
+        document.getElementById('modal-usuario').classList.remove('hidden')
+      })()
+    </script>
+
+    <script>
+      function abrirModalUsuario(id) {
+        var formulario = document.getElementById('form-usuario')
+        var titulo = document.getElementById('modal-usuario-titulo')
+        var campoPassword = document.getElementById('campo-password')
+        var password = document.getElementById('password')
+
+        limpiarErroresFormulario()
+
+        if (id) {
+          fetch('/api/usuarios/' + id)
+            .then(function (respuesta) {
+              if (!respuesta.ok) throw new Error('No encontrado')
+              return respuesta.json()
+            })
+            .then(function (usuario) {
+              formulario.nombres.value = usuario.nombres || ''
+              formulario.apellidos.value = usuario.apellidos || ''
+              formulario.correo.value = usuario.correo || ''
+              formulario.username.value = usuario.username || ''
+              formulario.password.value = ''
+              formulario.rol.value = usuario.rol || 'ESTUDIANTE'
+
+              formulario.action = '/usuarios/' + id + '/editar'
+              titulo.textContent = 'Editar usuario'
+              campoPassword.classList.add('hidden')
+              password.required = false
+
+              mostrarModalUsuario()
+            })
+            .catch(function () {
+              alert('No se pudo cargar el usuario.')
+            })
+
+          return
+        }
+
+        formulario.reset()
+        formulario.action = '/usuarios'
+        formulario.rol.value = 'ESTUDIANTE'
+        formulario.password.value = ''
+        titulo.textContent = 'Nuevo usuario'
+        campoPassword.classList.remove('hidden')
+        password.required = true
+
+        mostrarModalUsuario()
+      }
+
+      function mostrarModalUsuario() {
+        document.getElementById('modal-usuario').classList.remove('hidden')
+      }
+
+      function cerrarModalUsuario() {
+        document.getElementById('modal-usuario').classList.add('hidden')
+      }
+
+      /* Formularios con data-confirm abren el modal de confirmación
+         (delegado: cubre también las filas cargadas por AJAX) */
+      document.addEventListener('submit', function (evento) {
+        var formulario = evento.target.closest('form[data-confirm]')
+        if (!formulario) return
+
+        pedirConfirmacion(
+          evento,
+          'Confirmar',
+          formulario.getAttribute('data-confirm')
+        )
+      })
+
+      /* ===== Filtros y paginación de usuarios por AJAX ===== */
+      var _secuenciaUsuarios = 0
+
+      function cargarUsuarios(url) {
+        var secuencia = ++_secuenciaUsuarios
+
+        fetch(url, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        })
+          .then(function (respuesta) {
+            return respuesta.text()
+          })
+          .then(function (html) {
+            if (secuencia !== _secuenciaUsuarios) return
+
+            document.getElementById('resultados-usuarios').innerHTML = html
+
+            if (window.lucide) lucide.createIcons()
+          })
+      }
+
+      function enviarUsuariosFormulario(formulario) {
+        var consulta = new URLSearchParams(new FormData(formulario))
+
+        cargarUsuarios(formulario.action + '?' + consulta.toString())
+      }
+
+      function enviarUsuariosForm(formulario) {
+        enviarUsuariosFormulario(formulario)
+        actualizarLimpiarFiltros()
+      }
+
+      function enviarBusquedaUsuario(formulario) {
+        actualizarLimpiarFiltros()
+        clearTimeout(formulario._busqueda)
+
+        formulario._busqueda = setTimeout(function () {
+          enviarUsuariosFormulario(formulario)
+        }, 300)
+      }
+
+      function limpiarFiltrosUsuarios(evento) {
+        evento.preventDefault()
+
+        var formulario = document.getElementById('form-filtros')
+
+        formulario.buscar.value = ''
+        formulario.activo.value = ''
+        formulario.rol.value = ''
+
+        enviarUsuariosFormulario(formulario)
+        actualizarLimpiarFiltros()
+      }
+
+      /* El botón de limpiar queda deshabilitado sin filtros activos */
+      function actualizarLimpiarFiltros() {
+        var formulario = document.getElementById('form-filtros')
+        var boton = document.getElementById('btn-limpiar')
+
+        if (!formulario || !boton) return
+
+        var hayFiltros =
+          formulario.buscar.value.trim() !== '' ||
+          formulario.activo.value !== '' ||
+          formulario.rol.value !== ''
+
+        boton.disabled = !hayFiltros
+      }
+
+      /* Enlaces de paginación dentro del contenedor: AJAX */
+      document.addEventListener('click', function (evento) {
+        var enlace = evento.target.closest('#resultados-usuarios a')
+        if (!enlace) return
+
+        evento.preventDefault()
+
+        cargarUsuarios(enlace.href)
+      })
+
+      /* Estado inicial del botón de limpiar */
+      actualizarLimpiarFiltros()
+
+      /* ===== Modal de cambio de contraseña ===== */
+      function abrirModalPassword(id) {
+        var formulario = document.getElementById('form-password')
+
+        formulario.action = '/usuarios/' + id + '/password'
+        document.getElementById('password-nueva').value = ''
+        document.getElementById('password-confirmacion').value = ''
+        document.getElementById('error-password').classList.add('hidden')
+        document.getElementById('modal-password').classList.remove('hidden')
+      }
+
+      function cerrarModalPassword() {
+        document.getElementById('modal-password').classList.add('hidden')
+      }
+
+      function validarPassword(evento) {
+        var nueva = document.getElementById('password-nueva').value
+        var confirmacion = document.getElementById(
+          'password-confirmacion'
+        ).value
+        var error = document.getElementById('error-password')
+
+        if (nueva !== confirmacion) {
+          evento.preventDefault()
+          error.textContent = 'Las contraseñas no coinciden.'
+          error.classList.remove('hidden')
+          return false
+        }
+
+        return true
+      }
+
+      /* ===== Envíos AJAX de los modales ===== */
+      function enviarFormUsuario(evento) {
+        evento.preventDefault()
+
+        enviarFormAjax(evento.target, {
+          alExito: function (mensaje) {
+            cerrarModalUsuario()
+            mostrarToast('ok', 'Listo', mensaje)
+            recargarTablaUsuarios()
+          },
+          alError: function (datos) {
+            mostrarErroresFormulario(datos)
+          },
+        })
+
+        return false
+      }
+
+      function enviarFormPassword(evento) {
+        evento.preventDefault()
+
+        enviarFormAjax(evento.target, {
+          alExito: function (mensaje) {
+            cerrarModalPassword()
+            mostrarToast('ok', 'Listo', mensaje)
+          },
+          alError: function (datos) {
+            mostrarToast(
+              'error',
+              'No se pudo completar',
+              (datos.global && datos.global[0]) || 'Error inesperado.'
+            )
+          },
+        })
+
+        return false
+      }
+
+      function mostrarErroresFormulario(datos) {
+        var global = document.getElementById('error-global')
+
+        global.innerHTML = ''
+        ;(datos.global || []).forEach(function (mensaje) {
+          var parrafo = document.createElement('p')
+          parrafo.textContent = mensaje
+          global.appendChild(parrafo)
+        })
+
+        global.classList.toggle(
+          'hidden',
+          !datos.global || datos.global.length === 0
+        )
+
+        document
+          .querySelectorAll('[data-error-campo]')
+          .forEach(function (parrafo) {
+            var campo = parrafo.getAttribute('data-error-campo')
+            parrafo.textContent =
+              (datos.campos && datos.campos[campo]) || ''
+          })
+      }
+
+      function limpiarErroresFormulario() {
+        var global = document.getElementById('error-global')
+
+        if (global) {
+          global.innerHTML = ''
+          global.classList.add('hidden')
+        }
+
+        document
+          .querySelectorAll('[data-error-campo]')
+          .forEach(function (parrafo) {
+            parrafo.textContent = ''
+          })
+      }
+
+      function recargarTablaUsuarios() {
+        var formulario = document.getElementById('form-filtros')
+
+        if (formulario) {
+          enviarUsuariosFormulario(formulario)
+        }
+      }
+    </script>
+  </body>
+</html>

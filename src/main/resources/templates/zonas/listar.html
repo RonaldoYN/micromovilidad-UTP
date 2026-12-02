@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zonas</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <div th:replace="~{fragments/mensajes :: mensajes}"></div>
+
+        <main id="contenido-principal" class="p-4 md:p-8">
+          <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Zonas</h1>
+
+              <p class="text-slate-500 mt-2">
+                Zonas por campus y tipo de vehículo admitido.
+              </p>
+            </div>
+
+            <a
+              th:href="@{/zonas}"
+              data-ajax-vista
+              class="bg-[#0060F2] hover:bg-[#004FCC] text-white px-5 py-3 rounded-lg font-medium"
+            >
+              + Nueva zona
+            </a>
+          </div>
+
+          <form method="get" data-ajax-vista th:action="@{/zonas}" class="mb-6">
+            <label class="block text-sm text-slate-600 mb-1" for="filtroCampus">
+              Filtrar por campus
+            </label>
+
+            <select
+              id="filtroCampus"
+              name="campusId"
+              onchange="this.form.requestSubmit()"
+              class="border border-slate-300 rounded-lg px-4 py-2"
+            >
+              <option value="">Todos los campus</option>
+
+              <option
+                th:each="c : ${campus}"
+                th:value="${c.id}"
+                th:selected="${campusId != null and campusId == c.id}"
+                th:text="${c.nombre}"
+              ></option>
+            </select>
+          </form>
+
+          <form
+            method="post"
+            data-ajax-vista
+            th:action="@{${form.id == null ? '/zonas' : '/zonas/' + form.id + '/editar'}}"
+            th:object="${form}"
+            class="bg-white rounded-xl shadow-sm p-6 mb-6"
+          >
+            <h2 class="font-semibold text-slate-700 mb-4">
+              <span th:text="${form.id == null ? 'Registrar zona' : 'Editar zona'}">
+                Registrar zona
+              </span>
+            </h2>
+
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="grid md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="campusId">
+                  Campus
+                </label>
+
+                <select
+                  id="campusId"
+                  th:field="*{campusId}"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                >
+                  <option value="">Seleccione un campus</option>
+
+                  <option
+                    th:each="c : ${campus}"
+                    th:value="${c.id}"
+                    th:text="${c.nombre}"
+                  ></option>
+                </select>
+
+                <p
+                  th:if="${#fields.hasErrors('campusId')}"
+                  th:errors="*{campusId}"
+                  class="text-red-600 text-xs mt-1"
+                ></p>
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="nombre">
+                  Nombre
+                </label>
+
+                <input
+                  type="text"
+                  th:field="*{nombre}"
+                  placeholder="Ej. Zona Bicicletas"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+
+                <p
+                  th:if="${#fields.hasErrors('nombre')}"
+                  th:errors="*{nombre}"
+                  class="text-red-600 text-xs mt-1"
+                ></p>
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="tipoVehiculo">
+                  Tipo de vehículo
+                </label>
+
+                <select
+                  id="tipoVehiculo"
+                  th:field="*{tipoVehiculo}"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                >
+                  <option value="">Seleccione el tipo</option>
+
+                  <option
+                    th:each="t : ${tipos}"
+                    th:value="${t}"
+                    th:text="${t}"
+                  ></option>
+                </select>
+
+                <p
+                  th:if="${#fields.hasErrors('tipoVehiculo')}"
+                  th:errors="*{tipoVehiculo}"
+                  class="text-red-600 text-xs mt-1"
+                ></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-5">
+              <button
+                type="submit"
+                class="bg-[#0060F2] hover:bg-[#004FCC] text-white px-5 py-3 rounded-lg font-medium"
+                th:text="${form.id == null ? 'Registrar zona' : 'Guardar cambios'}"
+              >
+                Registrar zona
+              </button>
+
+              <a
+                th:if="${form.id != null}"
+                th:href="@{/zonas}"
+                data-ajax-vista
+                class="border border-slate-300 rounded-lg px-5 py-3 text-slate-600 hover:bg-slate-50"
+              >
+                Cancelar edición
+              </a>
+            </div>
+          </form>
+
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="p-4">Zona</th>
+                    <th class="p-4">Campus</th>
+                    <th class="p-4">Tipo</th>
+                    <th class="p-4">Espacios</th>
+                    <th class="p-4">Libres</th>
+                    <th class="p-4">Estado</th>
+                    <th class="p-4">Acciones</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr
+                    th:each="z : ${zonas}"
+                    class="border-t border-slate-100 hover:bg-slate-50"
+                  >
+                    <td class="p-4 font-medium" th:text="${z.nombre}"></td>
+
+                    <td class="p-4" th:text="${z.campus.nombre}"></td>
+
+                    <td class="p-4">
+                      <span
+                        class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full"
+                        th:text="${z.tipoVehiculo}"
+                      ></span>
+                    </td>
+
+                    <td class="p-4" th:text="${espaciosPorZona[z.id]}"></td>
+
+                    <td class="p-4">
+                      <span
+                        th:class="${libresPorZona[z.id] == 0
+                          ? 'text-red-600 font-semibold'
+                          : 'text-green-600 font-semibold'}"
+                        th:text="${libresPorZona[z.id]}"
+                      ></span>
+                    </td>
+
+                    <td class="p-4">
+                      <span
+                        th:if="${z.activo}"
+                        class="bg-green-100 text-green-700 px-3 py-1 rounded-full"
+                      >
+                        Activa
+                      </span>
+
+                      <span
+                        th:unless="${z.activo}"
+                        class="bg-red-100 text-red-700 px-3 py-1 rounded-full"
+                      >
+                        Inactiva
+                      </span>
+                    </td>
+
+                    <td class="p-4">
+                      <div class="flex items-center gap-2">
+                        <a
+                          th:href="@{/zonas(editar=${z.id})}"
+                          data-ajax-vista
+                          title="Editar"
+                          aria-label="Editar"
+                          class="p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                        >
+                          <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </a>
+
+                        <form
+                          method="post"
+                          data-ajax
+                          th:attr="data-confirm=${z.activo ? '¿Desactivar esta zona?' : '¿Activar esta zona?'}"
+                          th:action="@{/zonas/{id}/estado(id=${z.id})}"
+                        >
+                          <input
+                            type="hidden"
+                            name="activo"
+                            th:value="${!z.activo}"
+                          />
+
+                          <button
+                            type="submit"
+                            th:title="${z.activo ? 'Desactivar' : 'Activar'}"
+                            th:aria-label="${z.activo ? 'Desactivar' : 'Activar'}"
+                            th:classappend="${z.activo ? 'text-red-600' : 'text-green-600'}"
+                            class="p-2 rounded-lg hover:bg-slate-100"
+                          >
+                            <i data-lucide="power" class="w-4 h-4"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr th:if="${#lists.isEmpty(zonas)}">
+                    <td colspan="7" class="p-6 text-center text-slate-500">
+                      Sin zonas para el filtro seleccionado.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/vistas-ajax.js}"></script>
+  </body>
+</html>

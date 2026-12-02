@@ -1,0 +1,48 @@
+<div
+  th:fragment="toast(tipo, titulo, texto)"
+  class="toast-accion fixed top-6 right-6 z-50 flex items-center gap-3 bg-white shadow-xl border-l-4 rounded-lg px-5 py-4 max-w-sm transition-all duration-300"
+  th:classappend="${tipo == 'error' ? 'border-red-500' : 'border-green-500'}"
+>
+  <span th:if="${tipo == 'error'}" class="text-red-500 shrink-0">
+    <i data-lucide="circle-x" class="w-6 h-6"></i>
+  </span>
+
+  <span th:unless="${tipo == 'error'}" class="text-green-600 shrink-0">
+    <i data-lucide="circle-check" class="w-6 h-6"></i>
+  </span>
+
+  <div class="min-w-0">
+    <p class="font-semibold text-slate-800 text-sm" th:text="${titulo}"></p>
+
+    <p class="text-sm text-slate-500" th:text="${texto}"></p>
+  </div>
+
+  <button
+    type="button"
+    aria-label="Cerrar aviso"
+    onclick="this.closest('.toast-accion').classList.add('hidden')"
+    class="ml-auto text-slate-400 hover:text-slate-600 shrink-0"
+  >
+    <i data-lucide="x" class="w-4 h-4"></i>
+  </button>
+</div>
+
+<script>
+  (function () {
+    document
+      .querySelectorAll(".toast-accion:not([data-oculto])")
+      .forEach(function (toast) {
+        toast.setAttribute("data-oculto", "");
+
+        setTimeout(function () {
+          toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+          toast.style.opacity = "0";
+          toast.style.transform = "translateX(100%)";
+
+          setTimeout(function () {
+            toast.style.display = "none";
+          }, 300);
+        }, 3000);
+      });
+  })();
+</script>

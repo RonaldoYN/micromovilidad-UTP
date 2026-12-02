@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reportes · Movimientos</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main id="contenido-principal" class="p-4 md:p-8">
+          <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-bold text-slate-800">
+                Reporte de movimientos
+              </h1>
+
+              <p class="text-slate-500 mt-2">
+                Ingresos, salidas e incidencias con su responsable.
+              </p>
+            </div>
+          </div>
+
+          <form method="get" data-ajax-vista th:action="@{/reportes/movimientos}" class="mb-6 flex flex-wrap gap-3">
+            <input
+              type="date"
+              name="desde"
+              th:value="${desde}"
+              class="border border-slate-300 rounded-lg px-4 py-2"
+            />
+
+            <input
+              type="date"
+              name="hasta"
+              th:value="${hasta}"
+              class="border border-slate-300 rounded-lg px-4 py-2"
+            />
+
+            <select
+              name="campusId"
+              onchange="this.form.requestSubmit()"
+              class="border border-slate-300 rounded-lg px-4 py-2"
+            >
+              <option value="">Todos los campus</option>
+
+              <option
+                th:each="c : ${campus}"
+                th:value="${c.id}"
+                th:selected="${campusId != null and campusId == c.id}"
+                th:text="${c.nombre}"
+              ></option>
+            </select>
+
+            <select
+              name="tipo"
+              onchange="this.form.requestSubmit()"
+              class="border border-slate-300 rounded-lg px-4 py-2"
+            >
+              <option value="">Todos los tipos</option>
+
+              <option
+                th:each="t : ${tipos}"
+                th:value="${t}"
+                th:selected="${tipo != null and tipo == t}"
+                th:text="${t}"
+              ></option>
+            </select>
+
+            <button
+              type="submit"
+              class="bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg px-5 py-2"
+            >
+              Aplicar
+            </button>
+          </form>
+
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="p-4">Fecha y hora</th>
+                    <th class="p-4">Tipo</th>
+                    <th class="p-4">Ticket</th>
+                    <th class="p-4">Vehículo</th>
+                    <th class="p-4">Responsable</th>
+                    <th class="p-4">Detalle</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr
+                    th:each="m : ${movimientos}"
+                    class="border-t border-slate-100 hover:bg-slate-50"
+                  >
+                    <td class="p-4" th:text="${m.fecha}"></td>
+
+                    <td class="p-4">
+                      <span
+                        th:if="${m.tipo.name() == 'INGRESO'}"
+                        class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full"
+                      >
+                        Ingreso
+                      </span>
+
+                      <span
+                        th:if="${m.tipo.name() == 'SALIDA'}"
+                        class="bg-green-100 text-green-700 px-3 py-1 rounded-full"
+                      >
+                        Salida
+                      </span>
+
+                      <span
+                        th:if="${m.tipo.name() == 'INCIDENCIA'}"
+                        class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full"
+                      >
+                        Incidencia
+                      </span>
+                    </td>
+
+                    <td class="p-4 font-medium break-all" th:text="${m.ticket}"></td>
+
+                    <td class="p-4" th:text="${m.vehiculo}"></td>
+
+                    <td class="p-4" th:text="${m.responsable}"></td>
+
+                    <td class="p-4 text-slate-500" th:text="${m.descripcion ?: '—'}"></td>
+                  </tr>
+
+                  <tr th:if="${#lists.isEmpty(movimientos)}">
+                    <td colspan="6" class="p-4 md:p-8 text-center text-slate-500">
+                      Sin movimientos para el filtro seleccionado.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/vistas-ajax.js}"></script>
+  </body>
+</html>

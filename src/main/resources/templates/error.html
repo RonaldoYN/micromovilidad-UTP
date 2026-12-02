@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="'Error ' + ${status}">Error</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="min-h-screen bg-slate-100 flex items-center justify-center p-6">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg p-4 md:p-8 text-center">
+      <p
+        class="text-6xl font-bold text-slate-300"
+        th:text="${status}"
+      >
+        500
+      </p>
+
+      <h1 class="text-xl font-bold text-slate-800 mt-4">
+        No se pudo procesar la solicitud
+      </h1>
+
+      <p class="text-slate-500 mt-2" th:text="${message}">
+        Ocurrió un error inesperado.
+      </p>
+
+      <ul
+        th:if="${errores != null and !errores.isEmpty()}"
+        class="text-left text-sm text-red-600 mt-4 space-y-1"
+      >
+        <li th:each="entry : ${errores}">
+          <span class="font-medium" th:text="${entry.key}">campo</span>:
+          <span th:text="${entry.value}">mensaje</span>
+        </li>
+      </ul>
+
+      <p class="text-xs text-slate-400 mt-6" th:text="${path}">/</p>
+
+      <a
+        th:href="@{/}"
+        class="inline-block mt-6 bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg px-6 py-3 font-semibold"
+      >
+        Volver al inicio
+      </a>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Garita · Salida</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <div th:replace="~{fragments/mensajes :: mensajes}"></div>
+
+        <main id="contenido-principal" class="p-4 md:p-8 max-w-4xl">
+          <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Registrar salida</h1>
+
+          <p class="text-slate-500 mt-2 mb-8">
+            Escanee el QR del ticket o búsquelo por código, placa o documento.
+          </p>
+
+          <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <form method="get" data-ajax-vista data-ajax-destino="#resultados-acceso" th:action="@{/acceso/salida}" class="flex flex-wrap gap-3">
+              <input
+                type="search"
+                name="q"
+                th:value="${q}"
+                data-foco
+                placeholder="Código de ticket, QR, placa o documento..."
+                class="flex-1 min-w-52 border border-slate-300 rounded-lg px-4 py-3"
+              />
+
+              <button
+                type="submit"
+                class="bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg px-5 py-3"
+              >
+                Buscar
+              </button>
+            </form>
+          </div>
+
+          <div id="resultados-acceso">
+            <div
+              th:if="${ticket == null and q.isBlank()}"
+              class="bg-white rounded-xl shadow-sm p-6 text-slate-500"
+            >
+            Busque un ticket activo para continuar.
+          </div>
+
+          <div th:if="${ticket != null}" class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h2 class="font-semibold text-slate-700">Ticket activo</h2>
+
+                <p
+                  class="text-2xl font-bold text-slate-800 mt-1 break-all"
+                  th:text="${ticket.codigoQr}"
+                ></p>
+              </div>
+
+              <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full">
+                Activo
+              </span>
+            </div>
+
+            <dl class="text-sm space-y-2">
+              <div class="flex justify-between gap-4">
+                <dt class="text-slate-500">Propietario</dt>
+                <dd class="font-medium text-right">
+                  <span th:text="${ticket.usuario.nombres}"></span>
+                  <span th:text="${ticket.usuario.apellidos}"></span>
+                </dd>
+              </div>
+
+              <div class="flex justify-between gap-4">
+                <dt class="text-slate-500">Documento</dt>
+                <dd th:text="${ticket.usuario.documento}"></dd>
+              </div>
+
+              <div class="flex justify-between gap-4">
+                <dt class="text-slate-500">Vehículo</dt>
+                <dd class="text-right">
+                  <span th:text="${ticket.vehiculo.seriePlaca}"></span>
+                  (<span th:text="${ticket.vehiculo.tipo}"></span>)
+                </dd>
+              </div>
+
+              <div class="flex justify-between gap-4">
+                <dt class="text-slate-500">Ubicación</dt>
+                <dd class="text-right">
+                  <span th:text="${ticket.espacio.zona.campus.nombre}"></span> ·
+                  <span th:text="${ticket.espacio.zona.nombre}"></span> ·
+                  <span th:text="${ticket.espacio.codigo}"></span>
+                </dd>
+              </div>
+
+              <div class="flex justify-between gap-4">
+                <dt class="text-slate-500">Ingreso</dt>
+                <dd th:text="${@formato.fecha(ticket.fechaHoraIngreso)}"></dd>
+              </div>
+            </dl>
+
+            <div class="mt-4 bg-amber-50 text-amber-700 text-sm rounded-lg p-3">
+              Verifique físicamente el vehículo antes de confirmar.
+            </div>
+          </div>
+
+          <div th:if="${ticket != null}" class="grid md:grid-cols-2 gap-4">
+            <form
+              method="post"
+              data-ajax-vista
+              th:attr="data-recargar=@{/acceso/salida}"
+              th:action="@{/acceso/salida}"
+              class="bg-white rounded-xl shadow-sm p-6"
+            >
+              <input type="hidden" name="codigoQr" th:value="${ticket.codigoQr}" />
+
+              <h2 class="font-semibold text-slate-700 mb-2">Confirmar salida</h2>
+
+              <p class="text-sm text-slate-500 mb-4">
+                Cierra el ticket y libera el espacio
+                <span th:text="${ticket.espacio.codigo}"></span>.
+              </p>
+
+              <button
+                type="submit"
+                class="w-full bg-green-600 hover:bg-green-700 text-white rounded-lg py-3 font-semibold"
+              >
+                Confirmar salida
+              </button>
+            </form>
+
+            <form
+              method="post"
+              data-ajax-vista
+              th:action="@{/acceso/incidencia}"
+              class="bg-white rounded-xl shadow-sm p-6"
+            >
+              <input type="hidden" name="ticketId" th:value="${ticket.id}" />
+
+              <h2 class="font-semibold text-slate-700 mb-2">Registrar incidencia</h2>
+
+              <label class="block text-sm text-slate-500 mb-1" for="descripcion">
+                Descripción
+              </label>
+
+              <textarea
+                id="descripcion"
+                name="descripcion"
+                rows="2"
+                required
+                maxlength="500"
+                placeholder="Ej. La placa no coincide con el ticket."
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 mb-3"
+              ></textarea>
+
+              <button
+                type="submit"
+                class="w-full border border-red-300 text-red-600 rounded-lg py-3 font-semibold hover:bg-red-50"
+              >
+                Registrar incidencia
+              </button>
+            </form>
+          </div>
+
+          <p th:if="${ticket != null}" class="text-xs text-slate-400 mt-4">
+            La incidencia no autoriza la salida: el ticket permanece activo.
+          </p>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/vistas-ajax.js}"></script>
+  </body>
+</html>
