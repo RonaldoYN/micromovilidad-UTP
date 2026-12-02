@@ -19,30 +19,50 @@
   top: 0;
   left: 0;
   height: 100vh;
+  padding: 1.25rem;
   overflow-y: auto;
   overflow-x: hidden;
   transition: width 0.3s ease, padding 0.3s ease;
   z-index: 40;
-  scrollbar-width: thin;
-  scrollbar-color: #94a3b8 #010E3A;
+  background-color: #0b0b0f;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-/* Scrollbar del sidebar: pista del color del panel, barra gris */
+/* Scrollbar invisible: se conserva el desplazamiento sin barra visible. */
 #sidebar-panel::-webkit-scrollbar {
-  width: 8px;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
-#sidebar-panel::-webkit-scrollbar-track {
-  background: #010E3A;
+/* Logo más compacto para liberar altura del menú. */
+#sidebar-panel .logo-sidebar img {
+  max-width: 8rem;
+  max-height: 3.5rem;
+  width: auto;
+  height: auto;
 }
 
-#sidebar-panel::-webkit-scrollbar-thumb {
-  background: #94a3b8;
-  border-radius: 4px;
+#sidebar-panel nav {
+  margin-top: 1rem;
 }
 
-#sidebar-panel::-webkit-scrollbar-thumb:hover {
-  background: #cbd5e1;
+#sidebar-panel nav > p {
+  color: #71717a;
+  margin-top: 0.6rem;
+  margin-bottom: 0.3rem;
+}
+
+#sidebar-panel nav a {
+  font-size: 0.875rem;
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+  color: #a1a1aa;
+}
+
+#sidebar-panel nav a:hover {
+  color: #ffffff;
 }
 
 .panel-contenido {
@@ -74,13 +94,19 @@
 
 /* Página activa resaltada en el sidebar */
 #sidebar-panel nav a.sidebar-activo {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: #c8102e;
   color: #ffffff;
+  font-weight: 600;
 }
 
 /* Hover de botones primarios más suave en tema oscuro */
-.dark .hover\:bg-\[\#004FCC\]:hover {
-  background-color: #1a74ff;
+.dark .hover\:bg-\[\#A00D25\]:hover {
+  background-color: #e11d48;
+}
+
+/* Fondo neutro del área de trabajo, más cercano al prototipo. */
+body.bg-slate-100 {
+  background-color: #f6f6f8;
 }
 
 /* Tema oscuro: la clase .dark se agrega a <html> desde el botón
@@ -138,6 +164,10 @@
 /* Enlaces y acentos de texto */
 .dark .text-blue-600 {
   color: #60a5fa;
+}
+
+.dark .text-\[\#C8102E\] {
+  color: #fb7185;
 }
 
 .dark .text-indigo-500 {
@@ -204,8 +234,8 @@
 }
 
 /*
- * Selects: chevron SVG propio, bordes redondeados y foco azul
- * (#0060F2) en todas las vistas, claro y oscuro.
+ * Selects: chevron SVG propio, bordes redondeados y foco rojo
+ * (#C8102E) en todas las vistas, claro y oscuro.
  */
 select {
   appearance: none;
@@ -229,8 +259,8 @@ select:hover {
 
 select:focus {
   outline: none;
-  border-color: #0060f2;
-  box-shadow: 0 0 0 3px rgba(0, 96, 242, 0.2);
+  border-color: #c8102e;
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.18);
 }
 
 .dark select {
@@ -244,6 +274,24 @@ select:focus {
 }
 
 /* ===== Responsive (al final: debe ganarle a las reglas base) ===== */
+
+/* En pantallas de poca altura, compactar aún más el menú. */
+@media (max-height: 720px) {
+  #sidebar-panel nav a {
+    font-size: 0.8125rem;
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+
+  #sidebar-panel nav > p {
+    margin-top: 0.4rem;
+    margin-bottom: 0.2rem;
+  }
+
+  #sidebar-panel .logo-sidebar img {
+    max-height: 2.5rem;
+  }
+}
 
 /*
  * Móvil/tablet: el sidebar queda oculto por completo; al hacer

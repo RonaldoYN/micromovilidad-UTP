@@ -58,7 +58,7 @@
 
             <button
               type="submit"
-              class="bg-[#0060F2] hover:bg-[#004FCC] text-white rounded-lg px-5 py-2"
+              class="bg-[#C8102E] hover:bg-[#A00D25] text-white rounded-lg px-5 py-2"
             >
               Aplicar
             </button>
@@ -87,7 +87,7 @@
 
             <div class="bg-white p-5 rounded-xl shadow-sm">
               <p class="text-slate-500 text-sm">Permanencia promedio</p>
-              <h2 class="text-3xl font-bold text-blue-600" th:text="${resumen.promedioDuracion}">
+              <h2 class="text-3xl font-bold text-[#C8102E]" th:text="${resumen.promedioDuracion}">
                 —
               </h2>
             </div>
@@ -107,7 +107,7 @@
                   <span class="text-xs text-slate-500" th:text="${h.ingresos}"></span>
 
                   <div
-                    class="w-full bg-[#0060F2] rounded-t"
+                    class="w-full bg-[#C8102E] rounded-t"
                     th:style="'height: ' + ${h.porcentaje} + '%'"
                   ></div>
 
