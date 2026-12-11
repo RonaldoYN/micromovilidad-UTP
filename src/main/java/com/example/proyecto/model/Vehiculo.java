@@ -57,6 +57,19 @@ public class Vehiculo {
     private Boolean activo = true;
 
     /**
+     * Verificación física en garita. El vehículo que el alumno
+     * pre-registra desde la app queda pendiente (false) hasta que
+     * seguridad revisa placa o serie contra el carnet. Los registros
+     * anteriores a esta columna (null) se consideran verificados.
+     */
+    @Column
+    private Boolean verificado = true;
+
+    public boolean estaVerificado() {
+        return !Boolean.FALSE.equals(verificado);
+    }
+
+    /**
      * Credencial opaca para el ingreso. No contiene datos personales.
      */
     @Column(name = "codigo_qr", nullable = false, length = 120)

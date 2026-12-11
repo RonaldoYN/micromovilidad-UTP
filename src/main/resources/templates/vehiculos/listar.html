@@ -25,7 +25,9 @@
               <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Mis vehículos</h1>
 
               <p class="text-slate-500 mt-2">
-                Vehículos registrados a tu nombre y sus credenciales QR.
+                Vehículos registrados a tu nombre y sus credenciales QR. Un
+                vehículo nuevo queda pendiente hasta que seguridad lo verifique
+                en garita con tu carnet.
               </p>
             </div>
 
@@ -66,11 +68,17 @@
                 >
                   <option value="">Seleccione el tipo</option>
 
-                  <option
-                    th:each="t : ${tipos}"
-                    th:value="${t}"
-                    th:text="${t}"
-                  ></option>
+                  <optgroup
+                    th:each="e : ${T(com.example.proyecto.enums.TipoEstacionamiento).values()}"
+                    th:label="${e.etiqueta}"
+                  >
+                    <option
+                      th:each="t : ${tipos}"
+                      th:if="${t.estacionamiento == e}"
+                      th:value="${t}"
+                      th:text="${t.etiqueta}"
+                    ></option>
+                  </optgroup>
                 </select>
 
                 <p
@@ -200,9 +208,9 @@
 
                 <span
                   class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-sm"
-                  th:text="${vehiculo.tipo}"
+                  th:text="${vehiculo.tipo.etiqueta}"
                 >
-                  BICICLETA
+                  Bicicleta
                 </span>
               </div>
 
@@ -221,6 +229,14 @@
                 </div>
 
                 <div class="flex flex-col gap-3">
+                  <span
+                    th:unless="${vehiculo.estaVerificado()}"
+                    class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm"
+                    title="Acércate a garita con tu carnet para verificarlo"
+                  >
+                    Pendiente de verificación
+                  </span>
+
                   <span
                     th:if="${vehiculo.activo}"
                     class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm"

@@ -110,6 +110,10 @@ public class VehiculoService {
         vehiculo.setActivo(true);
         vehiculo.setCodigoQr(generarCodigoUnico());
 
+        // Si lo registra seguridad en garita ya quedó verificado;
+        // si lo pre-registra el alumno queda pendiente.
+        vehiculo.setVerificado(esGestor());
+
         Vehiculo guardado = vehiculoRepository.save(vehiculo);
 
         auditoriaService.registrar(
@@ -117,7 +121,10 @@ public class VehiculoService {
                 "VEHICULO",
                 guardado.getId(),
                 "Vehículo registrado: " + guardado.getSeriePlaca()
-                        + " (" + guardado.getTipo() + ")");
+                        + " (" + guardado.getTipo().getEtiqueta() + ")"
+                        + (guardado.estaVerificado()
+                                ? ""
+                                : ", pendiente de verificación"));
 
         return guardado;
     }
@@ -139,11 +146,29 @@ public class VehiculoService {
                     "Ya existe otro vehículo con esa serie o placa.");
         }
 
+        boolean cambiaIdentidad = vehiculo.getTipo() != request.tipo()
+                || !seriePlaca.equalsIgnoreCase(vehiculo.getSeriePlaca());
+
+        if (cambiaIdentidad && ticketRepository.existsByVehiculoIdAndEstado(
+                id,
+                EstadoTicket.ACTIVO)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No se puede cambiar la placa o el tipo con una visita activa.");
+        }
+
         vehiculo.setTipo(request.tipo());
         vehiculo.setSeriePlaca(seriePlaca);
         vehiculo.setMarca(request.marca().trim());
         vehiculo.setModelo(request.modelo().trim());
         vehiculo.setColor(request.color().trim());
+
+        // Si el alumno cambia la placa o el tipo, seguridad debe volver
+        // a verificarlo antes del próximo ingreso.
+        if (cambiaIdentidad && !esGestor()) {
+            vehiculo.setVerificado(false);
+        }
 
         Vehiculo guardado = vehiculoRepository.save(vehiculo);
 
@@ -181,6 +206,67 @@ public class VehiculoService {
                 "Cambio de estado del vehículo: " + guardado.getSeriePlaca());
 
         return guardado;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Vehiculo> listarPendientes() {
+        return vehiculoRepository.findByVerificadoFalseOrderBySeriePlacaAsc();
+    }
+
+    /**
+     * Seguridad confirma en garita que el vehículo físico coincide con
+     * lo registrado y con el carnet del propietario.
+     */
+    public Vehiculo verificar(Long id) {
+
+        if (!esGestor()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Solo seguridad puede verificar vehículos.");
+        }
+
+        Vehiculo vehiculo = obtener(id);
+
+        if (vehiculo.estaVerificado()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El vehículo ya está verificado.");
+        }
+
+        vehiculo.setVerificado(true);
+
+        Vehiculo guardado = vehiculoRepository.save(vehiculo);
+
+        auditoriaService.registrar(
+                "VERIFICAR",
+                "VEHICULO",
+                guardado.getId(),
+                "Vehículo verificado en garita: " + guardado.getSeriePlaca());
+
+        return guardado;
+    }
+
+    /**
+     * Busca al propietario por código UTP/documento, usuario o correo
+     * para que seguridad registre su vehículo en garita.
+     */
+    @Transactional(readOnly = true)
+    public Usuario buscarPropietario(String dato) {
+
+        if (dato == null || dato.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Ingrese el código UTP, usuario o correo del propietario.");
+        }
+
+        String valor = dato.trim();
+
+        return usuarioRepository.findByDocumentoIgnoreCase(valor)
+                .or(() -> usuarioRepository.findByUsernameIgnoreCase(valor))
+                .or(() -> usuarioRepository.findByCorreoIgnoreCase(valor))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No existe un usuario con ese código, usuario o correo."));
     }
 
     /**
@@ -221,7 +307,7 @@ public class VehiculoService {
 
         if (propietarioId != null && !propietarioId.equals(actual.getId())) {
 
-            if (!esAdmin()) {
+            if (!esGestor()) {
                 throw new ResponseStatusException(
                         HttpStatus.FORBIDDEN,
                         "No puede registrar vehículos para otro usuario.");
@@ -244,7 +330,7 @@ public class VehiculoService {
 
     private void verificarPropiedad(Vehiculo vehiculo) {
 
-        if (esAdmin()) {
+        if (esGestor()) {
             return;
         }
 
@@ -275,7 +361,11 @@ public class VehiculoService {
                         "Debe iniciar sesión."));
     }
 
-    private boolean esAdmin() {
+    /**
+     * Administrador o seguridad: pueden registrar y verificar vehículos
+     * de cualquier usuario.
+     */
+    private boolean esGestor() {
 
         var auth = SecurityContextHolder
                 .getContext()
@@ -283,6 +373,8 @@ public class VehiculoService {
 
         return auth != null && auth.getAuthorities().stream()
                 .anyMatch(autoridad -> "ROLE_ADMIN"
+                        .equals(autoridad.getAuthority())
+                        || "VEHICULO_GESTIONAR"
                         .equals(autoridad.getAuthority()));
     }
 

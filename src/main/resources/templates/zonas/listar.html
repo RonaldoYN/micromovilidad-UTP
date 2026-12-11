@@ -136,7 +136,7 @@
                   <option
                     th:each="t : ${tipos}"
                     th:value="${t}"
-                    th:text="${t}"
+                    th:text="${t.etiqueta + ' — ' + t.estacionamiento.etiqueta}"
                   ></option>
                 </select>
 
@@ -195,7 +195,7 @@
                     <td class="p-4">
                       <span
                         class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full"
-                        th:text="${z.tipoVehiculo}"
+                        th:text="${z.tipoVehiculo.etiqueta + ' · ' + z.tipoVehiculo.estacionamiento.etiqueta}"
                       ></span>
                     </td>
 

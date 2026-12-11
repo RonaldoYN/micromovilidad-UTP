@@ -51,7 +51,7 @@
                 th:each="t : ${tipos}"
                 th:value="${t}"
                 th:selected="${tipo != null and tipo == t}"
-                th:text="${t}"
+                th:text="${t.etiqueta}"
               ></option>
             </select>
           </form>
@@ -84,7 +84,7 @@
                     <td class="p-4">
                       <span
                         class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full"
-                        th:text="${z.tipo}"
+                        th:text="${z.tipo.etiqueta + ' · ' + z.tipo.estacionamiento.etiqueta}"
                       ></span>
                     </td>
 

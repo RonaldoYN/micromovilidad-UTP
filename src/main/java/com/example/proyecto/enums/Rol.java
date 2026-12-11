@@ -14,6 +14,7 @@ public enum Rol {
     SEGURIDAD(Set.of(
             Permiso.USUARIO_LISTAR,
             Permiso.USUARIO_CREAR,
+            Permiso.VEHICULO_GESTIONAR,
             Permiso.DISPONIBILIDAD_LISTAR,
             Permiso.INGRESO_REGISTRAR,
             Permiso.SALIDA_REGISTRAR,

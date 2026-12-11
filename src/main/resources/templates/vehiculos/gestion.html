@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vehículos</title>
+    <link rel="icon" th:href="@{/favicon.ico}" />
+    <!-- Tailwind CSS desde CDN (sin dependencias de Node) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/custom.css}" />
+  </head>
+
+  <body class="bg-slate-100">
+    <div class="flex min-h-screen">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="panel-contenido flex-1 min-w-0">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <div th:replace="~{fragments/mensajes :: mensajes}"></div>
+
+        <main id="contenido-principal" class="p-4 md:p-8">
+          <div class="mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Vehículos</h1>
+
+            <p class="text-slate-500 mt-2">
+              Registre el vehículo del alumno en garita o verifique los que
+              pre-registró desde la app. Un vehículo pendiente no puede ingresar.
+            </p>
+          </div>
+
+          <div
+            th:if="${totalPendientes > 0 and !pendientes}"
+            class="bg-amber-50 border border-amber-300 text-amber-800 rounded-xl p-4 mb-6 flex flex-wrap justify-between items-center gap-3"
+            role="status"
+          >
+            <span>
+              Hay <strong th:text="${totalPendientes}">0</strong>
+              vehículo(s) pendiente(s) de verificación.
+            </span>
+
+            <a
+              th:href="@{/vehiculos(pendientes=true)}"
+              data-ajax-vista
+              class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-medium"
+            >
+              Ver pendientes
+            </a>
+          </div>
+
+          <form
+            method="post"
+            data-ajax-vista
+            th:action="@{/vehiculos}"
+            th:object="${form}"
+            class="bg-white rounded-xl shadow-sm p-6 mb-6"
+          >
+            <h2 class="font-semibold text-slate-700 mb-1">Registrar vehículo en garita</h2>
+
+            <p class="text-sm text-slate-500 mb-4">
+              Revise el carnet del alumno y la placa o serie del vehículo. El
+              registro hecho por seguridad queda verificado.
+            </p>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="propietario">
+                  Propietario (código UTP, usuario o correo)
+                </label>
+
+                <input
+                  id="propietario"
+                  type="text"
+                  name="propietario"
+                  required
+                  placeholder="Ej. U20240001"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="tipo">Tipo</label>
+
+                <select
+                  id="tipo"
+                  th:field="*{tipo}"
+                  required
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                >
+                  <option value="">Seleccione el tipo</option>
+
+                  <optgroup
+                    th:each="e : ${T(com.example.proyecto.enums.TipoEstacionamiento).values()}"
+                    th:label="${e.etiqueta}"
+                  >
+                    <option
+                      th:each="t : ${tipos}"
+                      th:if="${t.estacionamiento == e}"
+                      th:value="${t}"
+                      th:text="${t.etiqueta}"
+                    ></option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="seriePlaca">
+                  Serie / placa
+                </label>
+
+                <input
+                  type="text"
+                  th:field="*{seriePlaca}"
+                  required
+                  placeholder="Ej. ABC-123"
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="marca">Marca</label>
+
+                <input
+                  type="text"
+                  th:field="*{marca}"
+                  required
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="modelo">Modelo</label>
+
+                <input
+                  type="text"
+                  th:field="*{modelo}"
+                  required
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+              </div>
+
+              <div>
+                <label class="block text-sm text-slate-600 mb-1" for="color">Color</label>
+
+                <input
+                  type="text"
+                  th:field="*{color}"
+                  required
+                  class="w-full border border-slate-300 rounded-lg px-4 py-3"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="mt-5 bg-[#C8102E] hover:bg-[#A00D25] text-white px-5 py-3 rounded-lg font-medium"
+            >
+              Registrar y verificar
+            </button>
+          </form>
+
+          <form
+            method="get"
+            data-ajax-vista
+            th:action="@{/vehiculos}"
+            class="bg-white rounded-xl shadow-sm p-4 mb-6 flex flex-wrap gap-3 items-end"
+          >
+            <div class="flex-1 min-w-56">
+              <label class="block text-sm text-slate-600 mb-1" for="q">
+                Buscar por placa, credencial QR o documento
+              </label>
+
+              <input
+                id="q"
+                type="text"
+                name="q"
+                th:value="${q}"
+                class="w-full border border-slate-300 rounded-lg px-4 py-3"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-3 rounded-lg font-medium"
+            >
+              Buscar
+            </button>
+
+            <a
+              th:href="@{/vehiculos}"
+              data-ajax-vista
+              class="border border-slate-300 rounded-lg px-5 py-3 text-slate-600 hover:bg-slate-50"
+            >
+              Ver todos
+            </a>
+
+            <a
+              th:href="@{/vehiculos(pendientes=true)}"
+              data-ajax-vista
+              class="border border-amber-300 rounded-lg px-5 py-3 text-amber-700 hover:bg-amber-50"
+            >
+              Solo pendientes
+            </a>
+          </form>
+
+          <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-50 text-slate-500 text-left">
+                <tr>
+                  <th class="px-4 py-3">Placa / serie</th>
+                  <th class="px-4 py-3">Tipo</th>
+                  <th class="px-4 py-3">Estacionamiento</th>
+                  <th class="px-4 py-3">Propietario</th>
+                  <th class="px-4 py-3">Verificación</th>
+                  <th class="px-4 py-3">Estado</th>
+                  <th class="px-4 py-3 text-right">Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr th:each="v : ${vehiculos}" class="border-t border-slate-100">
+                  <td class="px-4 py-3 font-medium" th:text="${v.seriePlaca}">ABC-123</td>
+
+                  <td class="px-4 py-3">
+                    <span th:text="${v.tipo.etiqueta}">Bicicleta</span>
+                    <span class="block text-xs text-slate-400">
+                      <span th:text="${v.marca}"></span> ·
+                      <span th:text="${v.modelo}"></span> ·
+                      <span th:text="${v.color}"></span>
+                    </span>
+                  </td>
+
+                  <td class="px-4 py-3" th:text="${v.tipo.estacionamiento.etiqueta}"></td>
+
+                  <td class="px-4 py-3">
+                    <span th:text="${v.propietario.nombres + ' ' + v.propietario.apellidos}"></span>
+                    <span class="block text-xs text-slate-400" th:text="${v.propietario.documento}"></span>
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <span
+                      th:if="${v.estaVerificado()}"
+                      class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs"
+                    >
+                      Verificado
+                    </span>
+
+                    <span
+                      th:unless="${v.estaVerificado()}"
+                      class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs"
+                    >
+                      Pendiente
+                    </span>
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <span
+                      th:text="${v.activo ? 'Activo' : 'Inactivo'}"
+                      th:classappend="${v.activo ? 'text-green-700' : 'text-red-600'}"
+                    ></span>
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <div class="flex justify-end gap-2">
+                      <form
+                        th:unless="${v.estaVerificado()}"
+                        method="post"
+                        data-ajax
+                        th:attr="data-confirm='¿Confirma que revisó el carnet y la placa de ' + ${v.seriePlaca} + '?'"
+                        th:action="@{/vehiculos/{id}/verificar(id=${v.id})}"
+                      >
+                        <button
+                          type="submit"
+                          class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-xs font-medium"
+                        >
+                          Verificar
+                        </button>
+                      </form>
+
+                      <form
+                        method="post"
+                        data-ajax
+                        th:attr="data-confirm=${v.activo ? '¿Inhabilitar este vehículo?' : '¿Habilitar este vehículo?'}"
+                        th:action="@{/vehiculos/{id}/estado(id=${v.id})}"
+                      >
+                        <input type="hidden" name="activo" th:value="${!v.activo}" />
+
+                        <button
+                          type="submit"
+                          th:title="${v.activo ? 'Inhabilitar' : 'Habilitar'}"
+                          th:aria-label="${v.activo ? 'Inhabilitar' : 'Habilitar'}"
+                          th:classappend="${v.activo ? 'text-red-600' : 'text-green-600'}"
+                          class="p-2 rounded-lg hover:bg-slate-100"
+                        >
+                          <i data-lucide="power" class="w-5 h-5"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(vehiculos)}">
+                  <td colspan="7" class="px-4 py-8 text-center text-slate-500">
+                    No hay vehículos para mostrar.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/vistas-ajax.js}"></script>
+  </body>
+</html>

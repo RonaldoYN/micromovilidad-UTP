@@ -81,7 +81,17 @@
 
                 <div class="flex justify-between">
                   <dt class="text-slate-500">Tipo</dt>
-                  <dd th:text="${vehiculo.tipo}"></dd>
+                  <dd>
+                    <span th:text="${vehiculo.tipo.etiqueta}"></span>
+                    <span class="text-slate-400">·</span>
+                    <span th:text="${vehiculo.tipo.estacionamiento.etiqueta}"></span>
+                  </dd>
+                </div>
+
+                <div th:unless="${vehiculo.estaVerificado()}" class="bg-amber-50 border border-amber-300 text-amber-800 rounded-lg p-3">
+                  Vehículo pendiente de verificación. Revise el carnet y la placa
+                  en <a th:href="@{/vehiculos(pendientes=true)}" class="underline font-medium">Vehículos</a>
+                  antes de registrar el ingreso.
                 </div>
 
                 <div class="flex justify-between">

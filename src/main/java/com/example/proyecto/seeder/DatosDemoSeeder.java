@@ -83,6 +83,21 @@ public class DatosDemoSeeder implements CommandLineRunner {
                 "Zona Mixta Norte",
                 TipoVehiculo.SCOOTER);
 
+        // Estacionamiento convencional: separado del de micromovilidad
+        Zona automoviles = zona(
+                limaCentro,
+                "Zona Automóviles",
+                TipoVehiculo.AUTOMOVIL);
+
+        Zona motosLineales = zona(
+                limaCentro,
+                "Zona Motos lineales",
+                TipoVehiculo.MOTOCICLETA);
+
+        espacio(automoviles, "LC-AUT-01", EstadoEspacio.LIBRE);
+        espacio(automoviles, "LC-AUT-02", EstadoEspacio.LIBRE);
+        espacio(motosLineales, "LC-MOT-01", EstadoEspacio.LIBRE);
+
         Espacio bicicleta1 = espacio(
                 bicicletas,
                 "LC-BIC-01",
@@ -117,6 +132,17 @@ public class DatosDemoSeeder implements CommandLineRunner {
                     "Xiaomi",
                     "Mi Electric Scooter",
                     "Negro");
+
+            // Pre-registrado por el alumno: pendiente de verificación
+            // en garita (sirve para demostrar el flujo de seguridad).
+            vehiculo(
+                    estudiante,
+                    "AUT-321",
+                    TipoVehiculo.AUTOMOVIL,
+                    "Toyota",
+                    "Yaris",
+                    "Gris",
+                    false);
 
             visitaActiva(bicicleta, bicicleta1);
         }
@@ -213,6 +239,22 @@ public class DatosDemoSeeder implements CommandLineRunner {
             String modelo,
             String color) {
 
+        return vehiculo(propietario, seriePlaca, tipo, marca, modelo, color, true);
+    }
+
+    /**
+     * Crea el vehículo solo si no existe. El estado de verificación se
+     * fija al crearlo y no se toca en ejecuciones posteriores.
+     */
+    private Vehiculo vehiculo(
+            Usuario propietario,
+            String seriePlaca,
+            TipoVehiculo tipo,
+            String marca,
+            String modelo,
+            String color,
+            boolean verificado) {
+
         return vehiculoRepository
                 .findBySeriePlacaIgnoreCase(seriePlaca)
                 .orElseGet(() -> {
@@ -225,6 +267,7 @@ public class DatosDemoSeeder implements CommandLineRunner {
                     vehiculo.setModelo(modelo);
                     vehiculo.setColor(color);
                     vehiculo.setActivo(true);
+                    vehiculo.setVerificado(verificado);
                     vehiculo.setCodigoQr(codigoQrUnico("VEH"));
 
                     Vehiculo guardado = vehiculoRepository.save(vehiculo);

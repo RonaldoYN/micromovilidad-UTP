@@ -181,4 +181,103 @@ class VehiculoServiceTest {
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
         verify(vehiculoRepository, never()).save(any());
     }
+
+    @Test
+    void vehiculoPreRegistradoPorAlumnoQuedaPendiente() {
+
+        when(codigoQrService.generar("VEH")).thenReturn("VEH-X");
+        when(vehiculoRepository.save(any(Vehiculo.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        Vehiculo guardado = service.crear(new VehiculoRequest(
+                TipoVehiculo.AUTOMOVIL, "AUT-321", "Toyota", "Yaris", "Gris"));
+
+        assertFalse(guardado.estaVerificado());
+    }
+
+    @Test
+    void seguridadRegistraVehiculoDeOtroAlumnoYaVerificado() {
+
+        comoSeguridad();
+
+        when(codigoQrService.generar("VEH")).thenReturn("VEH-X");
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(estudiante));
+        when(vehiculoRepository.save(any(Vehiculo.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        Vehiculo guardado = service.crear(1L, new VehiculoRequest(
+                TipoVehiculo.BICICLETA, "BIC-777", "Trek", "FX 2", "Azul"));
+
+        assertEquals(estudiante, guardado.getPropietario());
+        assertTrue(guardado.estaVerificado());
+    }
+
+    @Test
+    void alumnoNoPuedeVerificarVehiculos() {
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> service.verificar(5L));
+
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        verify(vehiculoRepository, never()).save(any());
+    }
+
+    @Test
+    void seguridadVerificaVehiculoPendiente() {
+
+        comoSeguridad();
+
+        Vehiculo pendiente = new Vehiculo();
+        pendiente.setId(5L);
+        pendiente.setPropietario(estudiante);
+        pendiente.setSeriePlaca("AUT-321");
+        pendiente.setVerificado(false);
+
+        when(vehiculoRepository.findById(5L)).thenReturn(Optional.of(pendiente));
+        when(vehiculoRepository.save(any(Vehiculo.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        assertTrue(service.verificar(5L).estaVerificado());
+        verify(auditoriaService).registrar(eq("VERIFICAR"), eq("VEHICULO"), eq(5L), anyString());
+    }
+
+    @Test
+    void cambiarPlacaDeVehiculoVerificadoLoDejaPendiente() {
+
+        Vehiculo propio = new Vehiculo();
+        propio.setId(5L);
+        propio.setPropietario(estudiante);
+        propio.setTipo(TipoVehiculo.BICICLETA);
+        propio.setSeriePlaca("ABC-123");
+        propio.setVerificado(true);
+
+        when(vehiculoRepository.findById(5L)).thenReturn(Optional.of(propio));
+        when(vehiculoRepository.save(any(Vehiculo.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        Vehiculo guardado = service.actualizar(5L, new VehiculoRequest(
+                TipoVehiculo.BICICLETA, "OTRA-999", "Trek", "FX 2", "Rojo"));
+
+        assertFalse(guardado.estaVerificado());
+    }
+
+    private void comoSeguridad() {
+
+        Usuario vigilante = new Usuario();
+        vigilante.setId(7L);
+        vigilante.setUsername("seguridadutp");
+        vigilante.setActivo(true);
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "seguridadutp",
+                        "no-aplica",
+                        List.of(
+                                new SimpleGrantedAuthority("ROLE_SEGURIDAD"),
+                                new SimpleGrantedAuthority("VEHICULO_GESTIONAR"))));
+
+        lenient().when(usuarioRepository.findByUsernameIgnoreCase("seguridadutp"))
+                .thenReturn(Optional.of(vigilante));
+    }
 }
