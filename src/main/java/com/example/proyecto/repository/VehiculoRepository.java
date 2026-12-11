@@ -16,6 +16,8 @@ public interface VehiculoRepository extends JpaRepository<Vehiculo, Long> {
 
     List<Vehiculo> findAllByOrderBySeriePlacaAsc();
 
+    List<Vehiculo> findByVerificadoFalseOrderBySeriePlacaAsc();
+
     List<Vehiculo> findByPropietarioIdOrderBySeriePlacaAsc(Long propietarioId);
 
     List<Vehiculo> findBySeriePlacaContainingIgnoreCase(String seriePlaca);

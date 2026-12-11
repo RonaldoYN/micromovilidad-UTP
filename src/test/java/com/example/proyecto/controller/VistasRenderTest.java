@@ -58,6 +58,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         ZonaController.class,
         EspacioController.class,
         VehiculoController.class,
+        GestionVehiculoController.class,
         MonitoreoController.class,
         AccesoController.class,
         TicketController.class,
@@ -69,6 +70,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "ZONA_GESTIONAR",
         "ESPACIO_GESTIONAR",
         "VEHICULO_PROPIO",
+        "VEHICULO_GESTIONAR",
         "DISPONIBILIDAD_LISTAR",
         "INGRESO_REGISTRAR",
         "SALIDA_REGISTRAR",
@@ -219,6 +221,23 @@ class VistasRenderTest {
                 .andExpect(view().name("vehiculos/listar"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("ABC-123")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/qr/VEH-PRUEBA")));
+    }
+
+    @Test
+    void debeRenderizarGestionDeVehiculosConPendientes() throws Exception {
+
+        Vehiculo pendiente = vehiculo();
+        pendiente.setVerificado(false);
+
+        when(vehiculoService.listarPendientes()).thenReturn(List.of(pendiente));
+
+        mockMvc.perform(get("/vehiculos").param("pendientes", "true"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("vehiculos/gestion"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("ABC-123")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Pendiente")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Verificar")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Estacionamiento de micromovilidad")));
     }
 
     @Test

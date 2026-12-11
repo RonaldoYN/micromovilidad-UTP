@@ -81,6 +81,23 @@ public class WebController {
                     model, "", null, null, 0, 10, form, null);
         }
 
+        if (form.getRol() != null
+                && form.getRol() != Rol.ESTUDIANTE
+                && !tienePermiso("USUARIO_ROL")) {
+
+            result.reject(
+                    "error.usuario",
+                    "Solo un administrador puede crear usuarios con otro rol.");
+
+            if (ajax) {
+                return respuestaInvalida(result);
+            }
+
+            model.addAttribute("modalAbierto", true);
+            return prepararListado(
+                    model, "", null, null, 0, 10, form, null);
+        }
+
         try {
 
             var usuario = usuarioService.registrarUsuario(form.toRequest());
@@ -370,5 +387,14 @@ public class WebController {
         cuerpo.put("campos", campos);
 
         return ResponseEntity.badRequest().body(cuerpo);
+    }
+
+    private boolean tienePermiso(String permiso) {
+
+        var auth = org.springframework.security.core.context
+                .SecurityContextHolder.getContext().getAuthentication();
+
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> permiso.equals(a.getAuthority()));
     }
 }

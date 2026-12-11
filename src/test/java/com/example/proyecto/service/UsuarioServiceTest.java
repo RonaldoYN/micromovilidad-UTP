@@ -39,6 +39,7 @@ class UsuarioServiceTest {
                 "Juan",
                 "Perez",
                 "juan@gmail.com",
+                "u20249999",
                 "juan",
                 "PasswordTest2026!");
 
@@ -55,6 +56,7 @@ class UsuarioServiceTest {
         Usuario resultado = service.registrarUsuario(request);
 
         assertEquals("juan", resultado.getUsername());
+        assertEquals("U20249999", resultado.getDocumento());
         assertEquals(Rol.ESTUDIANTE, resultado.getRol());
         assertTrue(resultado.getActivo());
 
@@ -78,11 +80,34 @@ class UsuarioServiceTest {
                 "Juan",
                 "Perez",
                 "juan@gmail.com",
+                "U20249999",
                 "juan",
                 "PasswordTest2026!");
 
         when(repository.existsByCorreoIgnoreCase(
                 "juan@gmail.com")).thenReturn(true);
+
+        assertThrows(
+                ResponseStatusException.class,
+                () -> service.registrarUsuario(request));
+
+        verify(repository, never())
+                .save(any(Usuario.class));
+    }
+
+    @Test
+    void debeRechazarDocumentoDuplicado() {
+
+        UsuarioRequest request = new UsuarioRequest(
+                "Juan",
+                "Perez",
+                "juan@gmail.com",
+                "U20240001",
+                "juan",
+                "PasswordTest2026!");
+
+        when(repository.existsByDocumentoIgnoreCase(
+                "U20240001")).thenReturn(true);
 
         assertThrows(
                 ResponseStatusException.class,

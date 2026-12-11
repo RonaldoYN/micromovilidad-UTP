@@ -20,6 +20,10 @@ public class UsuarioForm {
     @Size(max = 150)
     private String correo;
 
+    @NotBlank(message = "Ingrese el documento o código UTP.")
+    @Size(max = 20, message = "El documento admite hasta 20 caracteres.")
+    private String documento;
+
     @NotBlank(message = "Ingrese el nombre de usuario.")
     @Size(max = 50)
     private String username;
@@ -35,6 +39,7 @@ public class UsuarioForm {
                 nombres,
                 apellidos,
                 correo,
+                documento,
                 username,
                 password == null || password.isEmpty()
                         ? null

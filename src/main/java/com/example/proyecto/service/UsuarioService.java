@@ -232,6 +232,7 @@ public class UsuarioService {
         usuario.setNombres(request.nombres().trim());
         usuario.setApellidos(request.apellidos().trim());
         usuario.setCorreo(request.correo().trim().toLowerCase());
+        usuario.setDocumento(request.documento().trim().toUpperCase());
         usuario.setUsername(request.username().trim().toLowerCase());
     }
 
@@ -248,6 +249,18 @@ public class UsuarioService {
         boolean usernameExiste = id == null
                 ? usuarioRepository.existsByUsernameIgnoreCase(username)
                 : usuarioRepository.existsByUsernameIgnoreCaseAndIdNot(username, id);
+
+        String documento = request.documento().trim();
+
+        boolean documentoExiste = id == null
+                ? usuarioRepository.existsByDocumentoIgnoreCase(documento)
+                : usuarioRepository.existsByDocumentoIgnoreCaseAndIdNot(documento, id);
+
+        if (documentoExiste) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El documento o código UTP ya está registrado.");
+        }
 
         if (correoExiste) {
             throw new ResponseStatusException(

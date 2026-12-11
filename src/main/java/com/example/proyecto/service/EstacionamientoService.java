@@ -90,6 +90,12 @@ public class EstacionamientoService {
                     "El vehículo está inhabilitado.");
         }
 
+        if (!vehiculo.estaVerificado()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "El vehículo está pendiente de verificación en garita.");
+        }
+
         if (!Boolean.TRUE.equals(vehiculo.getPropietario().getActivo())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -121,7 +127,10 @@ public class EstacionamientoService {
         if (zona.getTipoVehiculo() != vehiculo.getTipo()) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "La zona seleccionada no admite el tipo de vehículo.");
+                    "La zona seleccionada ("
+                            + zona.getTipoVehiculo().getEtiqueta() + ", "
+                            + zona.getTipoVehiculo().getEstacionamiento().getEtiqueta()
+                            + ") no admite " + vehiculo.getTipo().getEtiqueta() + ".");
         }
 
         List<Espacio> libres = espacioRepository

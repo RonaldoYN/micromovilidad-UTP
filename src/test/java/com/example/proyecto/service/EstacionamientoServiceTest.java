@@ -208,6 +208,23 @@ class EstacionamientoServiceTest {
     }
 
     @Test
+    void debeRechazarIngresoDeVehiculoPendienteDeVerificacion() {
+
+        vehiculo.setVerificado(false);
+
+        when(vehiculoRepository.buscarPorIdConBloqueo(4L))
+                .thenReturn(Optional.of(vehiculo));
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> service.registrarIngreso(new IngresoRequest(4L, 2L)));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(ticketRepository, never()).save(any());
+        verify(espacioRepository, never()).save(any());
+    }
+
+    @Test
     void debeRechazarIngresoSiNoHayEspaciosLibres() {
 
         when(vehiculoRepository.buscarPorIdConBloqueo(4L))
