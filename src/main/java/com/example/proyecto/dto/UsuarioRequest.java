@@ -10,6 +10,8 @@ public record UsuarioRequest(
 
         @NotBlank @Email @Size(max = 150) String correo,
 
+        @NotBlank @Size(max = 20) String documento,
+
         @NotBlank @Size(max = 50) String username,
 
         @Size(min = 12, max = 72) String password

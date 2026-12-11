@@ -263,6 +263,23 @@
             </div>
 
             <div>
+              <label for="documento" class="block text-sm font-medium mb-1">
+                Documento o código UTP
+              </label>
+
+              <input
+                type="text"
+                th:field="*{documento}"
+                maxlength="20"
+                required
+                placeholder="Ej. U22303581 o DNI"
+                class="w-full border border-slate-300 rounded-lg px-4 py-2.5"
+              />
+
+              <p th:errors="*{documento}" data-error-campo="documento" class="text-red-600 text-xs mt-1"></p>
+            </div>
+
+            <div>
               <label for="username" class="block text-sm font-medium mb-1">
                 Nombre de usuario
               </label>
@@ -475,6 +492,7 @@
               formulario.nombres.value = usuario.nombres || ''
               formulario.apellidos.value = usuario.apellidos || ''
               formulario.correo.value = usuario.correo || ''
+              formulario.documento.value = usuario.documento || ''
               formulario.username.value = usuario.username || ''
               formulario.password.value = ''
               formulario.rol.value = usuario.rol || 'ESTUDIANTE'

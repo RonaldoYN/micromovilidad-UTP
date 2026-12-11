@@ -8,6 +8,7 @@ public record UsuarioResponse(
                 String nombres,
                 String apellidos,
                 String correo,
+                String documento,
                 String username,
                 Boolean activo,
                 Rol rol,

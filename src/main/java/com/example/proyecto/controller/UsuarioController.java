@@ -103,6 +103,7 @@ public class UsuarioController {
                 usuario.getNombres(),
                 usuario.getApellidos(),
                 usuario.getCorreo(),
+                usuario.getDocumento(),
                 usuario.getUsername(),
                 usuario.getActivo(),
                 usuario.getRol(),
